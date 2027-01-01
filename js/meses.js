@@ -1,14 +1,14 @@
 // O ano em revistas: cada mês tem capa, metas, fotos e lembranças próprias. Tudo é separado pela data,
 // então a virada do mês acontece sozinha e o mês que passou continua guardado.
-import { E, por, tirar, lista, um } from './estado.js?v=32';
-import { key } from './datas.js?v=32';
-import { R } from './dinheiro.js?v=32';
-import { gastou } from './grana.js?v=32';
-import * as N from './nuvem.js?v=32';
-import * as DS from './desejos.js?v=32';
-import { desenho } from './folhinha.js?v=32';
-import { arte } from './icones.js?v=32';
-import * as V from './livros.js?v=32';
+import { E, por, tirar, lista, um } from './estado.js?v=33';
+import { key } from './datas.js?v=33';
+import { R } from './dinheiro.js?v=33';
+import { gastou } from './grana.js?v=33';
+import * as N from './nuvem.js?v=33';
+import * as DS from './desejos.js?v=33';
+import { desenho } from './folhinha.js?v=33';
+import { arte } from './icones.js?v=33';
+import * as V from './livros.js?v=33';
 let U, aberto = '', vendo = ''; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), PAG = 100, FOTOS = 5;
 export const agora = () => key().slice(0, 7);
@@ -20,7 +20,8 @@ const paginas = m => lista('pag').filter(p => noMes(p, m)), soma = m => paginas(
 const livros = m => V.lidos().filter(l => noMes(l, m));
 export const metas = m => lista('mm').filter(x => x.rep ? m >= x.m && (!x.ate || m <= x.ate) : x.m === m);
 
-function leitura(m) { const l = livros(m).length, p = soma(m); return { ok: l > 0 || p >= PAG, pc: l ? 100 : Math.min(100, p), tx: l ? `${l === 1 ? 'Um livro lido' : l + ' livros lidos'}${p ? `, ${p} páginas` : ''}` : `${p} de ${PAG} páginas` }; }
+// Livro da área dela tem meta própria: aqui contam os outros.
+function leitura(m) { const l = livros(m).filter(x => V.tipo(x) !== 'pro').length, p = soma(m); return { ok: l > 0 || p >= PAG, pc: l ? 100 : Math.min(100, p), tx: l ? `${l === 1 ? 'Um livro lido' : l + ' livros lidos'}${p ? `, ${p} páginas` : ''}` : `${p} de ${PAG} páginas` }; }
 function momentos(m) { const n = N.fotosDe(m).length; return { ok: n >= FOTOS, pc: Math.min(100, n / FOTOS * 100), tx: `${n} de ${FOTOS}` }; }
 // Leitura enche uma fileira de dez livrinhos, um a cada dez páginas. Fotos enchem cinco lugares com as próprias fotos.
 const FLOR = '<svg viewBox="0 0 24 24"><use href="#flr"/></svg>';
