@@ -1,11 +1,12 @@
 // O ano em revistas: cada mês tem capa, metas, fotos e lembranças próprias. Tudo é separado pela data,
 // então a virada do mês acontece sozinha e o mês que passou continua guardado.
-import { E, por, tirar, lista, um } from './estado.js?v=17';
-import { key } from './datas.js?v=17';
-import { R } from './dinheiro.js?v=17';
-import { gastou } from './grana.js?v=17';
-import * as N from './nuvem.js?v=17';
-import * as V from './livros.js?v=17';
+import { E, por, tirar, lista, um } from './estado.js?v=18';
+import { key } from './datas.js?v=18';
+import { R } from './dinheiro.js?v=18';
+import { gastou } from './grana.js?v=18';
+import * as N from './nuvem.js?v=18';
+import * as DS from './desejos.js?v=18';
+import * as V from './livros.js?v=18';
 let U, aberto = '', vendo = ''; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), PAG = 100, FOTOS = 5;
 export const agora = () => key().slice(0, 7);
@@ -28,7 +29,8 @@ export function desenha() {
   const { esc, MAIS } = U, h = agora(), ano = h.slice(0, 4), T = Array.from({ length: 12 }, (_, i) => `${ano}-${String(i + 1).padStart(2, '0')}`), marca = esc(um('nome', ano));
   $('ano_').textContent = ano;
   $('revs').innerHTML = [h, ...T.filter(m => m !== h)].map(m => { const c = capa(m), f = m > h; return `<button class="rv ${m === h ? 'gd' : ''} ${f ? 'fu' : ''}" data-m="abre" data-k="${m}" ${f ? 'disabled' : ''} aria-label="${nome(m)}${f ? ', em breve' : ''}">${c && !f ? `<img src="${c}" alt="">` : `<b>${marca}</b><span>${nome(m)}</span>${f ? '<em>Em breve</em>' : ''}`}</button>`; }).join('');
-  if (!aberto) return;
+  const q = aberto || h; $('vb').innerHTML = DS.html(h); DS.fotos(q, () => desenha()); if (q !== h) DS.fotos(h, () => desenha());
+  if (!aberto) return; $('vbm').innerHTML = DS.html(aberto);
   const m = aberto, c = capa(m), F = N.fotosDe(m), n = nome(m, 0), L = livros(m), g = gastou(m + '-01', m + '-31');
   $('mcapa').innerHTML = c ? `<img src="${c}" alt="Capa de ${n}">` : `<div class="sc"><h2>${nome(m)}</h2><button class="bt" data-foto="capa">Colocar a capa</button></div>`;
   document.querySelector('#mes .tc').hidden = !c;   $('mmetas').innerHTML = htmlMetas(m); $('tmetas').textContent = `Metas de ${n}`;
@@ -77,5 +79,5 @@ export function virada() {
   const h = agora(), v = um('mes', ''); if (v === h) return; if ($('dlg').open) return;
   por('um', 'mes', { x: h }); if (!v || v > h) return;
   const M = metas(v), ok = M.filter(x => x.ok?.[v]).length, f = N.fotosDe(v).length, n = nome(v, 0), L = (t, x) => `<div class="ln"><span>${t}</span><b>${x}</b></div>`;
-  U.abre(`${nome(v)} ficou guardado`, `<div style="margin-top:16px">${L('Leitura', leitura(v).tx.replace(' de 100', ''))}${L('Fotos', momentos(v).tx)}${M.length ? L('Outras metas', `${ok} de ${M.length}`) : ''}</div>${f < FOTOS ? `<p class="no" style="margin-top:16px">Ainda dá para colocar as fotos que faltam.</p>` : ''}<div class="li"><button class="bt" data-m="abre" data-k="${h}">Entrar em ${nome(h, 0)}</button><button class="lk" data-m="abre" data-k="${v}">Rever ${n}</button></div>`);
+  U.abre(`${nome(v)} ficou guardado`, `<div style="margin-top:16px">${DS.quantos(v) ? L('Desejos', `${DS.feitos(v)} de ${DS.quantos(v)}`) : ''}${L('Leitura', leitura(v).tx.replace(' de 100', ''))}${L('Fotos', momentos(v).tx)}${M.length ? L('Outras metas', `${ok} de ${M.length}`) : ''}</div>${f < FOTOS ? `<p class="no" style="margin-top:16px">Ainda dá para colocar as fotos que faltam.</p>` : ''}<div class="li"><button class="bt" data-m="abre" data-k="${h}">Fazer os 5 desejos de ${nome(h, 0)}</button><button class="lk" data-m="abre" data-k="${v}">Rever ${n}</button></div>`);
 }

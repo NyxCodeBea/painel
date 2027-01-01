@@ -1,12 +1,13 @@
-import { E, por, tirar, lista, um } from './estado.js?v=17';
-import * as N from './nuvem.js?v=17';
-import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=17';
-import * as G from './grana.js?v=17';
-import * as V from './livros.js?v=17';
-import * as M_ from './meses.js?v=17';
-import * as X from './financas.js?v=17';
-import * as BN from './banco.js?v=17';
-import * as F_ from './fin.js?v=17';
+import { E, por, tirar, lista, um } from './estado.js?v=18';
+import * as N from './nuvem.js?v=18';
+import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=18';
+import * as G from './grana.js?v=18';
+import * as V from './livros.js?v=18';
+import * as M_ from './meses.js?v=18';
+import * as X from './financas.js?v=18';
+import * as DS from './desejos.js?v=18';
+import * as BN from './banco.js?v=18';
+import * as F_ from './fin.js?v=18';
 const $ = i => document.getElementById(i), esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), C = s => s.replace(/^./, c => c.toUpperCase());
 const AR = { pro: 'Profissional', pes: 'Pessoal', esp: 'Espiritual', fin: 'Financeira' };
 const CIR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12.300 2.700 2.700L16 9.700"/></svg>';
@@ -69,7 +70,7 @@ function ir(v) { if (v !== 'mes') M_.fecha(); if (v !== 'fin') X.zera(); tela = 
 function tranca() { ['revs', 'mcapa', 'mmetas', 'mfotos', 'mais_', 'tmetas', 'ano_', 'agenda', 'alvos', 'apps', 'pas', 'qd', 'cols', 'mem', 'nl', 'nl2', 'lvs', 'livre', 'passo', 'vence', 'gastos', 'onde', 'organiza', 'fi', 'mapa', 'dc', 'nome', 'data', 'nuvem'].forEach(i => { $(i).textContent = ''; }); [...document.querySelectorAll('.eu')].forEach(i => { i.removeAttribute('src'); i.hidden = true; }); if ($('dlg').open) $('dlg').close(); ir('entrar'); }
 
 const abre = (t, h) => { $('dt').textContent = t; $('dc').innerHTML = h; if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0; $('dt').focus({ preventScroll: true }); };
-const UI = { esc, abre, CIR, MAIS, SETA: '<svg class="seta" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>', ir: v => { if ($('dlg').open) $('dlg').close(); ir(v); }, draw: () => draw() }; G.ligar(UI, BN.lembrete); BN.ligar(UI); V.ligar(UI); M_.ligar(UI); X.ligar(UI);
+const UI = { esc, abre, CIR, MAIS, SETA: '<svg class="seta" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>', ir: v => { if ($('dlg').open) $('dlg').close(); ir(v); }, draw: () => draw() }; G.ligar(UI, BN.lembrete); BN.ligar(UI); V.ligar(UI); M_.ligar(UI); DS.ligar(UI, M_); X.ligar(UI);
 const li = h => `<div class="li">${h}</div>`, SAI = '<button class="lk" data-sai>Fechar</button>';
 const pede = (t, v, k, p = '') => { abre(t, `<textarea id="fala" aria-label="${esc(t)}" placeholder="${esc(p)}">${esc(v)}</textarea><div class="li"><button class="bt" data-sv="${k}">Guardar</button>${SAI}</div>`); $('fala').focus(); };
 const dizDia = e => e.rep ? (e.rep.length === 7 ? 'Todo dia' : 'Toda semana: ' + e.rep.map(i => LD[i]).join(', ')) : C(quando(e.d));
@@ -92,6 +93,7 @@ async function reduzir(f, max = 1200, q = .88) { // deixa a foto leve e mantém 
   let d = c.toDataURL('image/webp', q); if (!d.startsWith('data:image/webp')) d = c.toDataURL(f.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', Math.min(q, .86)); return d;
 }
 $('arq').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; abre('Guardando', '<p>Só um instante.</p>'); try { await N.guardarFoto(qualFoto, await reduzir(f)); $('dlg').close(); draw(); } catch { abre('Não deu certo', `<p>A foto não foi guardada. Confira a internet e tente de novo.</p>${li(SAI)}`); } };
+$('arqd').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) DS.foto(f, reduzir); };
 $('arqs').onchange = e => { const F = [...e.target.files]; e.target.value = ''; if (F.length) M_.receber(F, reduzir); };
 $('fe').onsubmit = async e => { e.preventDefault(); $('erro').textContent = ''; $('bte').disabled = true; $('bte').textContent = 'Entrando...'; try { await N.entrar($('email').value, $('senha').value); $('senha').value = ''; $('email').value = ''; ir('hoje'); } catch (x) { $('erro').textContent = x.message; } $('bte').disabled = false; $('bte').textContent = 'Entrar'; };
 $('esq').onclick = async () => { if (!$('email').value.includes('@')) { $('erro').textContent = 'Escreva o seu e-mail primeiro.'; return; } try { await N.esqueci($('email').value); $('erro').textContent = 'Se essa conta existir, o link chega no e-mail.'; } catch { $('erro').textContent = 'Sem internet agora. Tente de novo.'; } };
@@ -114,6 +116,7 @@ document.addEventListener('click', async ev => {
   else if (D.area) { area = D.area; draw(); }
   else if (D.g) BN.toque(D) || G.toque(D, b) || X.toque(D, b);
   else if (D.b) V.toque(D, b);
+  else if (D.d) DS.toque(D);
   else if (D.m) M_.toque(D, b);
   else if (D.nmes) M_.novaMeta(D.nmes);
   else if ('add' in D) pede('Anotar compromisso', '', 'g', 'Dentista quinta às 15h');

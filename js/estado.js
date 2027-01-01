@@ -1,7 +1,7 @@
 // Tudo o que é dela. Fica no aparelho e, com login, na nuvem. Este arquivo não traz nenhum dado pessoal.
 const K = 'painel.v1';
-const COLS = ['ev', 'cab', 'ano', 'mem', 'alvo', 'um', 'gas', 'fix', 'pot', 'liv', 'pag', 'mm', 'con', 'car', 'mov', 'rec', 'faj', 'div', 'orc', 'inv', 'cof', 'bem', 'cat'];
-const vazio = () => ({ v: 1, ev: {}, cab: {}, ano: {}, mem: {}, alvo: {}, um: {}, gas: {}, fix: {}, pot: {}, liv: {}, pag: {}, mm: {}, con: {}, car: {}, mov: {}, rec: {}, faj: {}, div: {}, orc: {}, inv: {}, cof: {}, bem: {}, cat: {} });
+const COLS = ['ev', 'cab', 'ano', 'mem', 'alvo', 'um', 'gas', 'fix', 'pot', 'liv', 'pag', 'mm', 'con', 'car', 'mov', 'rec', 'faj', 'div', 'orc', 'inv', 'cof', 'bem', 'cat', 'des'];
+const vazio = () => ({ v: 1, ev: {}, cab: {}, ano: {}, mem: {}, alvo: {}, um: {}, gas: {}, fix: {}, pot: {}, liv: {}, pag: {}, mm: {}, con: {}, car: {}, mov: {}, rec: {}, faj: {}, div: {}, orc: {}, inv: {}, cof: {}, bem: {}, cat: {}, des: {} });
 let st = vazio();
 try { const s = JSON.parse(localStorage.getItem(K)); if (s?.v === 1) st = { ...vazio(), ...s }; } catch {}
 const ouvintes = [];
