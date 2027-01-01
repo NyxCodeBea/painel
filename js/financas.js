@@ -1,13 +1,13 @@
 // As partes da grana que ficam uma tela para dentro: contas, cartões, cofres, dívidas, orçamento, planos e relatórios.
-import { E, por, tirar } from './estado.js?v=10';
-import { key, mais } from './datas.js?v=10';
-import { R } from './dinheiro.js?v=10';
-import { ic, CORES, ESCOLHA } from './icones.js?v=10';
-import * as F from './fin.js?v=10';
-import * as G from './grana.js?v=10';
-import * as N from './nuvem.js?v=10';
-import { lerFatura, paraMov, naFatura } from './fatura.js?v=10';
-import { lerPrints } from './recibo.js?v=10';
+import { E, por, tirar } from './estado.js?v=11';
+import { key, mais } from './datas.js?v=11';
+import { R } from './dinheiro.js?v=11';
+import { ic, CORES, ESCOLHA } from './icones.js?v=11';
+import * as F from './fin.js?v=11';
+import * as G from './grana.js?v=11';
+import * as N from './nuvem.js?v=11';
+import { lerFatura, paraMov, naFatura } from './fatura.js?v=11';
+import { lerPrints } from './recibo.js?v=11';
 const { din, val, campo, sel, chips, marcado, DEC, INT, ERRO, erro, fim, dt, linha, linhaEv, opCon, opCat, grande } = G;
 let U, pilha = [], ed = null, quer = 60, mesV = '', diaV = '', fil = {}, per = 'mes', ponto = null, copias = null;
 export const ligar = u => { U = u; };
@@ -70,7 +70,7 @@ export async function prints(files) {
 }
 function confereImp() {
   const c = um('car', imp.car), A = imp.itens, q = A.filter(x => x.sim), s = q.reduce((a, x) => a + (x.est ? -x.v : x.v), 0), ja = A.filter(x => x.ja).length, fica = F.fatura(E(), c, imp.f, H()).it.filter(x => !x.prev).reduce((a, x) => a + x.v, 0) + s;
-  U.abre('Confira antes', `<p>${q.length === 1 ? '1 lançamento' : q.length + ' lançamentos'} na fatura de ${nm(imp.f, 0)}, somando ${R(s)}.</p><p class="no" style="margin-top:8px">A leitura pode errar. Toque em uma compra para corrigir, ou no certinho para deixar de fora.${ja ? ` ${ja === 1 ? 'Uma já estava anotada.' : ja + ' já estavam anotadas.'}` : ''}${imp.pagos ? ' Pagamento de fatura não entra aqui.' : ''}</p>${imp.total ? `<p class="no ${imp.total === fica ? '' : 'av_'}" style="margin-top:8px">${imp.total === fica ? `Bate com o total do print, ${R(imp.total)}.` : `No print, o total parece ser ${R(imp.total)}. Aqui a fatura fica em ${R(fica)}. Pode faltar um print ou ter algum valor errado.`}</p>` : ''}<div style="margin-top:16px">${A.map((x, i) => `<div class="ln ${x.sim ? '' : 'fo_'}"><button data-g="impe" data-i="${i}">${esc(x.t)}<em>${x.ja ? 'Já está na fatura' : `${x.semdia ? '<strong>Confira o dia</strong>' : dt(x.orig || x.d)}${x.n > 1 ? `, parcela ${x.i} de ${x.n}` : ''}${x.est ? ', estorno' : x.rec ? ', já era esperada' : ', ' + esc(F.nomeCat(E(), x.c, x.s).toLowerCase())}`}</em></button><b class="${x.est ? 'mais' : ''}">${x.est ? '− ' : ''}${R(x.v)}</b><button class="ck" data-g="impc" data-i="${i}" aria-pressed="${x.sim}" aria-label="Incluir ${esc(x.t)}">${U.CIR}</button></div>`).join('')}</div>${li(bt(q.length ? 'Guardar na fatura' : 'Nada para guardar', `data-g="imps" ${q.length ? '' : 'disabled'}`) + lk('Mandar outro print junto', 'data-g="impmais"') + lk('Deixar para depois', 'data-sai'))}`);
+  U.abre('Confira antes', `<p>${q.length === 1 ? '1 lançamento' : q.length + ' lançamentos'} na fatura de ${nm(imp.f, 0)}, somando ${R(s)}.</p><p class="no" style="margin-top:8px">A leitura pode errar. Toque em uma compra para corrigir, ou no certinho para deixar de fora.${ja ? ` ${ja === 1 ? 'Uma já estava anotada.' : ja + ' já estavam anotadas.'}` : ''}${imp.pagos ? ' Pagamento de fatura não entra aqui.' : ''}</p>${imp.total ? `<p class="no ${imp.total === fica ? '' : 'av_'}" style="margin-top:8px">${imp.total === fica ? `Bate com o total do print, ${R(imp.total)}.` : `No print, o total parece ser ${R(imp.total)}. Aqui a fatura fica em ${R(fica)}. Pode faltar um print ou ter algum valor errado.`}</p>` : ''}<div style="margin-top:16px">${A.map((x, i) => `<div class="ln ${x.sim ? '' : 'fo_'}"><button data-g="impe" data-i="${i}">${esc(x.t)}<em>${x.ja ? 'Já está na fatura' : x.duvida && !x.sim ? `<strong>Mesmo valor e dia de ${esc(x.duvida)}. Marque se for outra</strong>` : `${x.semdia ? '<strong>Confira o dia</strong>' : dt(x.orig || x.d)}${x.n > 1 ? `, parcela ${x.i} de ${x.n}` : ''}${x.est ? ', estorno' : x.rec ? ', já era esperada' : ', ' + esc(F.nomeCat(E(), x.c, x.s).toLowerCase())}`}</em></button><b class="${x.est ? 'mais' : ''}">${x.est ? '− ' : ''}${R(x.v)}</b><button class="ck" data-g="impc" data-i="${i}" aria-pressed="${x.sim}" aria-label="Incluir ${esc(x.t)}">${U.CIR}</button></div>`).join('')}</div>${li(bt(q.length ? 'Guardar na fatura' : 'Nada para guardar', `data-g="imps" ${q.length ? '' : 'disabled'}`) + lk('Mandar outro print junto', 'data-g="impmais"') + lk('Deixar para depois', 'data-sai'))}`);
 }
 function editaImp(i) { const x = imp.itens[i]; imp.e = i; U.abre('Corrigir', `${campo('pt', 'Com o quê', x.t)}${campo('pv', x.n > 1 ? 'Valor desta parcela' : 'Valor', din(x.v), '0,00', DEC)}<div class="dd">${campo('pi', 'Parcela', x.i, '1', INT)}${campo('pn', 'De quantas', x.n, '1', INT)}</div>${campo('pd', 'Dia da compra', x.orig || x.d, '', `type="date" max="${H()}"`)}${sel('pc', 'Categoria', opCat('des'), x.c ? x.c + (x.s ? '|' + x.s : '') : '')}${chips('pe', [['0', 'Compra'], ['1', 'O dinheiro voltou']], x.est ? '1' : '0')}${ERRO}${li(bt('Pronto', 'data-g="impv"') + lk('Voltar sem mudar', 'data-g="impl"'))}`); }
 const daqui = (c, f) => { const M = E().mov; return [...new Set(F.itens(E(), c, F.dm(f, 31)).filter(x => x.f === f && x.id && x.i === (M[x.id].pi || 1)).map(x => x.id))]; }; // só o que começou nesta fatura
