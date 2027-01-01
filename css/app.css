@@ -139,3 +139,5 @@ dialog{inset:0;margin:auto;width:480px;height:max-content;max-height:calc(100dvh
 .r,.av .r,#livre .r{font-variant-numeric:lining-nums!important}
 .rt strong{font-weight:500;color:var(--tinta);font-size:var(--n)}.rt+.dd .cp{margin-top:8px}
 .fo_>button:first-child,.fo_>b{opacity:.5}.av_{color:var(--rosaf)}
+
+.tq{font-weight:500;white-space:nowrap}.cta{margin:16px 0}.cta button{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;text-align:left;border-bottom:1px solid var(--linha)}.cta span{flex:1}.cta b{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
