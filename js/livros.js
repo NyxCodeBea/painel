@@ -1,17 +1,15 @@
 // Estante: qual livro, a nota e o que ela aprendeu.
-import { E, por, lista } from './estado.js?v=2';
-import { key } from './datas.js?v=2';
+import { E, por, lista } from './estado.js?v=3';
+import { key } from './datas.js?v=3';
 let U, L = null; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), EST = '<svg viewBox="0 0 24 24"><path d="M12 3l2.700 5.700 6.200.8-4.600 4.300 1.200 6.200L12 17l-5.500 3 1.200-6.200L3.100 9.500l6.200-.8z"/></svg>';
 const SIT = { lido: 'Já li', lendo: 'Estou lendo', quero: 'Quero ler' }, conta = l => l.st === 'lido' && !l.rom;
 export const lidos = () => lista('liv').filter(conta);
 const estrelas = n => `<span class="es5" role="img" aria-label="Nota ${n} de 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'f' : ''}">${EST}</i>`).join('')}</span>`;
 export function desenha() {
-  const { esc } = U, T = lista('liv'), D = lidos(), al = [92, 78, 100, 84, 96, 74, 88, 98, 80, 90];
-  const pr = [...Array(Math.max(10, D.length))].map((_, i) => { const l = D[i]; return l ? `<button class="on" style="height:${al[i % 10]}%" data-b="abre" data-i="${esc(l.id)}" aria-label="${esc(l.t)}"><span>${esc(l.t)}</span></button>` : `<button style="height:${al[i % 10]}%" data-b="novo" aria-label="Colocar o livro ${i + 1}">${i + 1}</button>`; }).join('');
-  const n = D.length, tx = n ? `${n} de 10 ${n === 1 ? 'lido' : 'lidos'}.` : 'Toque em um espaço para colocar o primeiro.';
-  for (const i of ['est', 'est2']) $(i).innerHTML = pr; for (const i of ['nl', 'nl2']) $(i).textContent = tx;
-  $('lvs').innerHTML = ['lendo', 'lido', 'quero'].map(s => { const g = T.filter(l => l.st === s).reverse(); return g.length ? `<section class="ca"><h3 style="margin:0 0 4px">${{ lendo: 'Lendo agora', lido: 'Lidos', quero: 'Quero ler' }[s]}</h3>${g.map(l => `<button class="lv" data-b="abre" data-i="${esc(l.id)}"><span class="s">${esc(l.t)}</span>${l.au || l.rom ? `<em>${[esc(l.au || ''), l.rom ? 'romance' : ''].filter(Boolean).join(', ')}</em>` : ''}${l.n ? estrelas(l.n) : ''}${l.ap ? `<p>${esc(l.ap)}</p>` : ''}</button>`).join('')}</section>` : ''; }).join('') || '<section class="ca"><p class="vz">Nenhum livro ainda.</p></section>';
+  const { esc } = U, T = lista('liv'), n = lidos().length, SETA = '<svg class="seta" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>';
+  const placar = `<span class="n1">${n}</span><span>${n === 1 ? 'lido' : 'lidos'} de dez</span>`; $('nl').innerHTML = placar + SETA; $('nl2').innerHTML = placar;
+  $('lvs').innerHTML = ['lendo', 'lido', 'quero'].map(s => { const g = T.filter(l => l.st === s).reverse(); return g.length ? `<section class="se"><header><h3>${{ lendo: 'Lendo agora', lido: 'Lidos', quero: 'Quero ler' }[s]}</h3></header><div>${g.map(l => `<button class="lv" data-b="abre" data-i="${esc(l.id)}"><span class="li1" aria-hidden="true">${esc(l.t)}</span><span><b>${esc(l.t)}</b>${l.au || l.rom ? `<em>${[esc(l.au || ''), l.rom ? 'romance' : ''].filter(Boolean).join(', ')}</em>` : ''}${l.n ? estrelas(l.n) : ''}${l.ap ? `<p>${esc(l.ap)}</p>` : ''}</span></button>`).join('')}</div></section>` : ''; }).join('') || '<p class="vz" style="padding-top:24px">O primeiro livro aparece aqui, com a nota e o que você aprendeu.</p>';
 }
 function form(l, id = '') {
   L = { st: 'lido', n: 0, rom: 0, ...l, id }; const { esc } = U, b = (g, v, t, on) => `<button class="tj" data-b="${g}" data-i="${v}" aria-pressed="${on}">${t}</button>`;

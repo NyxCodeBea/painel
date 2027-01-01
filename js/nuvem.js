@@ -1,6 +1,6 @@
 // Conta e nuvem (Supabase), a mesma conta dos outros apps. A chave abaixo é PÚBLICA:
 // quem protege os dados é a regra do banco, em que cada conta só lê e grava a própria linha.
-import { E, trocar, juntar, aoSalvar, limpar } from './estado.js?v=2';
+import { E, trocar, juntar, aoSalvar, limpar } from './estado.js?v=3';
 const URL_ = 'https://hxskchxnljvkictkpgih.supabase.co', PUB = 'sb_publishable_kW43IRyYvWK1XbEkf2377Q_8sEGq1aX';
 const SK = 'painel.nuvem', DONO = 'painel.dono', FOTOS = 'painel.fotos', DIAS = 'painel.dias', TAB = '/rest/v1/painel_progress', TF = '/rest/v1/painel_fotos';
 const lerL = (k, p = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? p; } catch { return p; } };
@@ -83,7 +83,11 @@ export function sincronizar() {
   return rodando;
 }
 const agendar = ms => { clearTimeout(relogio); relogio = setTimeout(sincronizar, ms); };
-aoSalvar(() => { mudou++; if (sess) agendar(1800); });
+// Envia quando ela para de mexer e, mexendo sem parar, no máximo a cada 5 segundos.
+let desde = 0;
+aoSalvar(() => { if (!mudou) desde = Date.now(); mudou++; if (sess) agendar(Math.max(0, Math.min(1800, desde + 5000 - Date.now()))); });
+// Com a tela aberta, busca de tempos em tempos o que mudou no outro aparelho.
+setInterval(() => { if (sess && !document.hidden) sincronizar(); }, 45000);
 document.addEventListener('visibilitychange', () => {
   if (!sess) return; if (!document.hidden) return void sincronizar();
   if (mudou && !aviso && Date.now() < sess.exp - 5000 && JSON.stringify(E()).length < 60000) { clearTimeout(relogio); const v = mudou; enviar(sess.a, true).then(() => { if (v === mudou) mudou = 0; }).catch(() => {}); }
