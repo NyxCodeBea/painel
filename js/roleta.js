@@ -1,8 +1,8 @@
 // A roleta dos restaurantes: ela guarda os que quer conhecer, gira e a roleta escolhe o do mês.
-import { E, por, tirar, lista } from './estado.js?v=34';
-import { key, mais, wd } from './datas.js?v=34';
-import * as N from './nuvem.js?v=34';
-import { estrelas, EST } from './livros.js?v=34';
+import { E, por, tirar, lista } from './estado.js?v=35';
+import { key, mais, wd } from './datas.js?v=35';
+import * as N from './nuvem.js?v=35';
+import { estrelas, EST } from './livros.js?v=35';
 let U, ed = null, girando = 0, graus = 0, pediu = ''; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), META = 12, CORES = ['#F8EBEB', '#F1A4AC', '#F3EFE4', '#DDB9BD', '#ECE8F1', '#F6D3D6'];
 const mes = () => key().slice(0, 7), nomeM = m => new Date(m + '-15T12:00').toLocaleDateString('pt-BR', { month: 'long' }), dia = d => +d.slice(8) + '/' + +d.slice(5, 7);
@@ -19,15 +19,23 @@ function disco(L, mini) {
   const caras = mini ? '' : L.map((x, i) => { const a = (i + .5) * p, r = n === 1 ? 84 : 104, cx = 150 + r * Math.sin(a * Math.PI / 180), cy = 150 - r * Math.cos(a * Math.PI / 180), f = x.f && N.foto(x.f); return `<g transform="rotate(${a.toFixed(2)} ${cx.toFixed(2)} ${cy.toFixed(2)})"><circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${R}" fill="#fff"/>${f ? `<clipPath id="rs-c${i}"><circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${R - 2}"/></clipPath><image href="${f}" x="${(cx - R).toFixed(2)}" y="${(cy - R).toFixed(2)}" width="${R * 2}" height="${R * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#rs-c${i})"/>` : `<text x="${cx.toFixed(2)}" y="${(cy + R * .32).toFixed(2)}" font-size="${R}" text-anchor="middle">${U.esc([...x.t][0].toUpperCase())}</text>`}</g>`; }).join('');
   return `<svg class="rsd" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="146" fill="#fff" stroke="none"/>${fatias}${caras}<circle cx="150" cy="150" r="22" fill="#fff"/><use href="#flr" x="136" y="136" width="28" height="28" class="rsf"/></svg>`;
 }
-const cartao = x => { const f = x.f && N.foto(x.f); return `<button class="rsc" data-r="abre" data-i="${U.esc(x.id)}"><i class="${f ? '' : 'sf'}">${f ? `<img src="${f}" alt="">` : U.esc([...x.t][0].toUpperCase())}</i><b>${U.esc(x.t)}</b>${x.ok ? `<em>${dia(x.ok)}</em>${x.n ? estrelas(x.n) : ''}` : x.o ? `<em>${U.esc(x.o)}</em>` : ''}</button>`; };
+// A roda de verdade: polaroides em volta de um disco enorme, que gira e traz uma de cada vez para a frente, em pé.
+const LARG = 152, ALT = 200, cara = x => { const f = x.f && N.foto(x.f); return `<i class="${f ? '' : 'sf'}">${f ? `<img src="${f}" alt="">` : U.esc([...x.t][0].toUpperCase())}</i>`; };
+const voltas = L => Math.max(1, Math.ceil(9 / L.length)) * L.length;
+function roda_(L) {
+  const q = voltas(L), p = 360 / q, R = Math.round(q * (LARG + 24) / (2 * Math.PI)), d = R - 64, xy = (a, r) => `${(R + r * Math.sin(a * Math.PI / 180)).toFixed(1)} ${(R - r * Math.cos(a * Math.PI / 180)).toFixed(1)}`;
+  return `<div class="rwj"><svg class="rsp" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14l-7 17z"/></svg><div class="rw" style="width:${R * 2}px;height:${R * 2}px;margin-left:${-R}px;top:${40 + ALT / 2}px"><svg viewBox="0 0 ${R * 2} ${R * 2}" aria-hidden="true"><circle cx="${R}" cy="${R}" r="${d + 12}" fill="#fff"/>${Array.from({ length: q }, (_, i) => `<path d="M${R} ${R}L${xy((i - .5) * p, d)}A${d} ${d} 0 0 1 ${xy((i + .5) * p, d)}Z" fill="${CORES[i % 6]}"/>`).join('')}</svg>${Array.from({ length: q }, (_, i) => `<div class="rwc" style="transform:rotate(${(i * p).toFixed(2)}deg) translateY(${-R}px)">${cara(L[i % L.length])}<b>${U.esc(L[i % L.length].t)}</b></div>`).join('')}</div></div>`;
+}
+const leque = L => { const F = L.filter(x => x.f && N.foto(x.f)).slice(-3); return F.length ? `<span class="rsl" aria-hidden="true">${F.map(x => `<i><img src="${N.foto(x.f)}" alt=""></i>`).join('')}</span>` : disco(L, 1); };
+const cartao = x => `<button class="rsc" data-r="abre" data-i="${U.esc(x.id)}">${cara(x)}<b>${U.esc(x.t)}</b>${x.ok ? `<em>${dia(x.ok)}</em>${x.n ? estrelas(x.n) : ''}` : x.o ? `<em>${U.esc(x.o)}</em>` : ''}</button>`;
 export function desenha(vendo) {
   const L = roda(), F = fui(), D = doMes(), n = todos().length, vai = nomeM(mes());
-  $('rs-mu').innerHTML = `<button class="ln rsm" data-r="ir">${disco(L, 1)}<span>${D ? U.esc(D.t) : n ? `${n} de ${META} guardados` : 'Monte a sua roleta'}<em>${D ? `O restaurante de ${vai}` : n ? F.length ? `${F.length === 1 ? 'Um já conhecido' : F.length + ' já conhecidos'}` : 'Um lugar novo por mês' : 'Você guarda os lugares e ela escolhe'}</em></span>${U.SETA}</button>`;
+  $('rs-mu').innerHTML = `<button class="ln rsm" data-r="ir">${leque(L)}<span>${D ? U.esc(D.t) : n ? `${n} de ${META} guardados` : 'Monte a sua roleta'}<em>${D ? `O restaurante de ${vai}` : n ? F.length ? `${F.length === 1 ? 'Um já conhecido' : F.length + ' já conhecidos'}` : 'Um lugar novo por mês' : 'Você guarda os lugares e ela escolhe'}</em></span>${U.SETA}</button>`;
   if (!vendo || girando) return;
-  const f = D?.f && N.foto(D.f);
-  $('rs-to').innerHTML = D ? `<p class="rsh">em ${vai} é</p>${f ? `<img class="rsg" src="${f}" alt="">` : ''}<h3 class="ft2">${U.esc(D.t)}</h3>${D.o ? `<p class="no">${U.esc(D.o)}</p>` : ''}${D.ev && E().ev[D.ev] && !E().ev[D.ev].del ? `<p>Marcado para ${dia(E().ev[D.ev].d)}${E().ev[D.ev].h ? ', às ' + U.esc(E().ev[D.ev].h) : ''}.</p>` : ''}<div class="li"><button class="bt" data-r="fui" data-i="${U.esc(D.id)}">Já fui</button><button class="lk" data-r="marca" data-i="${U.esc(D.id)}">${D.ev && !E().ev[D.ev]?.del ? 'Mudar o dia' : 'Marcar o dia na agenda'}</button>${L.length > 1 ? '<button class="lk" data-r="outra">Girar de novo</button>' : ''}</div>`
-    : `<div class="rsr"><svg class="rsp" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14l-7 17z"/></svg>${disco(L)}</div><p class="rsn" id="rs-n" role="status">${L.length > 1 ? foiNoMes() ? `Você já conheceu um lugar em ${vai}.` : '' : L.length ? 'Guarde mais um para poder girar.' : 'Guarde os lugares que você quer conhecer. Com dois já dá para girar.'}</p>${L.length > 1 ? '<button class="bt larga" data-r="gira">Girar</button>' : '<button class="bt larga" data-r="novo">Colocar um restaurante</button>'}`;
-  $('rs-li').innerHTML = `${L.length ? `<section class="se"><h3>Quero conhecer</h3><p class="no">${n < META ? `${n} de ${META}. Faltam ${META - n} para o ano todo.` : `${n} guardados. Dá para o ano todo.`}</p><div class="rsq">${L.slice().reverse().map(cartao).join('')}</div></section>` : ''}${F.length ? `<section class="se"><h3>Já conheci</h3><div class="rsq">${F.map(cartao).join('')}</div></section>` : ''}`;
+  $('rs-q').textContent = D ? `em ${vai} é` : L.length > 1 ? `qual vai ser o de ${vai}?` : 'um lugar novo por mês';
+  $('rs-to').innerHTML = D ? `<div class="rsb">${cara(D)}<h3>${U.esc(D.t)}</h3>${D.o ? `<p class="no">${U.esc(D.o)}</p>` : ''}</div>${D.ev && E().ev[D.ev] && !E().ev[D.ev].del ? `<p>Marcado para ${dia(E().ev[D.ev].d)}${E().ev[D.ev].h ? ', às ' + U.esc(E().ev[D.ev].h) : ''}.</p>` : ''}<div class="li"><button class="bt" data-r="fui" data-i="${U.esc(D.id)}">Já fui</button><button class="lk" data-r="marca" data-i="${U.esc(D.id)}">${D.ev && !E().ev[D.ev]?.del ? 'Mudar o dia' : 'Marcar o dia na agenda'}</button>${L.length > 1 ? '<button class="lk" data-r="outra">Girar de novo</button>' : ''}</div>`
+    : `${L.length > 1 ? `${roda_(L)}<button class="rwb" data-r="gira">Girar</button>` : `<div class="rsr">${disco(L)}</div>`}<p class="rsn" id="rs-n" role="status">${L.length > 1 ? foiNoMes() ? `Você já conheceu um lugar em ${vai}.` : '' : L.length ? 'Guarde mais um para poder girar.' : 'Guarde os lugares que você quer conhecer. Com dois já dá para girar.'}</p>${L.length > 1 ? '' : '<button class="bt larga" data-r="novo">Colocar um restaurante</button>'}`;
+  $('rs-li').innerHTML = `${L.length ? `<section class="se"><h3>Quero conhecer</h3><p class="avh">${n < META ? `${n} de ${META}, ${META - n === 1 ? 'falta 1' : 'faltam ' + (META - n)}` : `${L.length} ${L.length === 1 ? 'lugar' : 'lugares'} para este ano`}</p><div class="rsq">${L.slice().reverse().map(cartao).join('')}</div></section>` : ''}${F.length ? `<section class="se"><h3>Já conheci</h3><div class="rsq">${F.map(cartao).join('')}</div></section>` : ''}`;
   fotos();
 }
 // As fotos de outro aparelho chegam uma vez, quando ela abre a roleta.
@@ -36,9 +44,9 @@ async function fotos() { const q = todos().filter(x => x.f && !N.foto(x.f)).map(
 const sorte = n => { const a = new Uint32Array(1), m = Math.floor(2 ** 32 / n) * n; do crypto.getRandomValues(a); while (a[0] >= m); return a[0] % n; };
 function gira(menos = '') {
   const L = roda(), P = L.filter(x => x.id !== menos); if (girando || !P.length || L.length < 2) return;
-  const x = P[sorte(P.length)], i = L.findIndex(y => y.id === x.id), p = 360 / L.length, folga = (sorte(61) - 30) / 100 * p, rapido = matchMedia('(prefers-reduced-motion:reduce)').matches, tempo = rapido ? 50 : 5000;
-  girando = 1; const d = document.querySelector('#rs-to .rsd'), b = document.querySelector('#rs-to .bt'); b.disabled = true; b.textContent = 'Girando...'; graus = 360 * 7 - (i + .5) * p + folga;
-  d.style.transition = rapido ? 'none' : `transform ${tempo - 800}ms cubic-bezier(.12,.7,.12,1)`; d.getBoundingClientRect(); d.style.transform = `rotate(${graus}deg)`;
+  const x = P[sorte(P.length)], q = voltas(L), i = L.findIndex(y => y.id === x.id) + L.length * sorte(q / L.length), rapido = matchMedia('(prefers-reduced-motion:reduce)').matches, tempo = rapido ? 50 : 5000;
+  girando = 1; const d = document.querySelector('#rs-to .rw'), b = document.querySelector('#rs-to .rwb'); b.disabled = true; graus = -(360 * 4 + i * 360 / q);
+  d.style.transition = rapido ? 'none' : `transform ${tempo - 900}ms cubic-bezier(.15,.75,.15,1)`; d.getBoundingClientRect(); d.style.transform = `rotate(${graus}deg)`; scrollTo({ top: 0, behavior: 'smooth' });
   setTimeout(() => {
     girando = 0; if (!N.conta()) return; if (!E().res[x.id] || E().res[x.id].del) return U.draw();
     for (const y of L) if (y.m === mes() && y.id !== x.id) por('res', y.id, { m: '' }); por('res', x.id, { m: mes() }); U.draw(); if ($('dlg').open) return;

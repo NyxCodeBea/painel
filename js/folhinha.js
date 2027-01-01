@@ -1,10 +1,10 @@
 // A folhinha do mês: um desenho em cada dia que tem coisa, a janela do dia e o aviso de hoje quando ela entra.
-import { E, lista } from './estado.js?v=34';
-import { key, mais, LD, wd } from './datas.js?v=34';
-import { ic } from './icones.js?v=34';
-import * as G from './grana.js?v=34';
-import * as CA from './calendario.js?v=34';
-import * as MS from './mensal.js?v=34';
+import { E, lista } from './estado.js?v=35';
+import { key, mais, LD, wd } from './datas.js?v=35';
+import { ic } from './icones.js?v=35';
+import * as G from './grana.js?v=35';
+import * as CA from './calendario.js?v=35';
+import * as MS from './mensal.js?v=35';
 let U, AR, mes = '', hoje_ = false; export const ligar = (u, ar) => { U = u; AR = ar; };
 const $ = i => document.getElementById(i), C = s => s.replace(/^./, c => c.toUpperCase()), p2 = n => String(n).padStart(2, '0');
 const NM = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];

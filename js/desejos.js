@@ -1,5 +1,5 @@
 // Os cinco desejos do mês, que são as metas do mês. Aparecem em volta da foto, na Semana.
-import { E, por, tirar, lista } from './estado.js?v=34';
+import { E, por, tirar, lista } from './estado.js?v=35';
 let U, M, ed = null; export const ligar = (u, m) => { U = u; M = m; };
 const $ = i => document.getElementById(i), N5 = [0, 1, 2, 3, 4], meta = id => { const x = id && E().mm[id]; return x && !x.del ? x : null; };
 // Desejo e meta do mês são a mesma coisa: o que ela escreve em Metas já ocupa um lugar no quadro, e marcar em um marca no outro.
