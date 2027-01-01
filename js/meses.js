@@ -1,12 +1,12 @@
 // O ano em revistas: cada mês tem capa, metas, fotos e lembranças próprias. Tudo é separado pela data,
 // então a virada do mês acontece sozinha e o mês que passou continua guardado.
-import { E, por, tirar, lista, um } from './estado.js?v=19';
-import { key } from './datas.js?v=19';
-import { R } from './dinheiro.js?v=19';
-import { gastou } from './grana.js?v=19';
-import * as N from './nuvem.js?v=19';
-import * as DS from './desejos.js?v=19';
-import * as V from './livros.js?v=19';
+import { E, por, tirar, lista, um } from './estado.js?v=20';
+import { key } from './datas.js?v=20';
+import { R } from './dinheiro.js?v=20';
+import { gastou } from './grana.js?v=20';
+import * as N from './nuvem.js?v=20';
+import * as DS from './desejos.js?v=20';
+import * as V from './livros.js?v=20';
 let U, aberto = '', vendo = ''; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), PAG = 100, FOTOS = 5;
 export const agora = () => key().slice(0, 7);
@@ -78,6 +78,6 @@ export async function receber(files, reduzir) {
 export function virada() {
   const h = agora(), v = um('mes', ''); if (v === h) return; if ($('dlg').open) return;
   por('um', 'mes', { x: h }); if (!v || v > h) return;
-  const M = metas(v), ok = M.filter(x => x.ok?.[v]).length, f = N.fotosDe(v).length, n = nome(v, 0), L = (t, x) => `<div class="ln"><span>${t}</span><b>${x}</b></div>`;
-  U.abre(`${nome(v)} ficou guardado`, `<div style="margin-top:16px">${DS.quantos(v) ? L('Desejos', `${DS.feitos(v)} de ${DS.quantos(v)}`) : ''}${L('Leitura', leitura(v).tx.replace(' de 100', ''))}${L('Fotos', momentos(v).tx)}${M.length ? L('Outras metas', `${ok} de ${M.length}`) : ''}</div>${f < FOTOS ? `<p class="no" style="margin-top:16px">Ainda dá para colocar as fotos que faltam.</p>` : ''}<div class="li"><button class="bt" data-m="abre" data-k="${h}">Fazer os 5 desejos de ${nome(h, 0)}</button><button class="lk" data-m="abre" data-k="${v}">Rever ${n}</button></div>`);
+  const M = metas(v).filter(x => x.rep), ok = M.filter(x => x.ok?.[v]).length, f = N.fotosDe(v).length, n = nome(v, 0), L = (t, x) => `<div class="ln"><span>${t}</span><b>${x}</b></div>`;
+  U.abre(`${nome(v)} ficou guardado`, `<div style="margin-top:16px">${DS.quantos(v) ? L('Desejos', `${DS.feitos(v)} de ${DS.quantos(v)}`) : ''}${L('Leitura', leitura(v).tx.replace(' de 100', ''))}${L('Fotos', momentos(v).tx)}${M.length ? L('Metas de todo mês', `${ok} de ${M.length}`) : ''}</div>${f < FOTOS ? `<p class="no" style="margin-top:16px">Ainda dá para colocar as fotos que faltam.</p>` : ''}<div class="li"><button class="bt" data-m="abre" data-k="${h}">Fazer os 5 desejos de ${nome(h, 0)}</button><button class="lk" data-m="abre" data-k="${v}">Rever ${n}</button></div>`);
 }
