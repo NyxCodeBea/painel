@@ -1,8 +1,8 @@
 // Tela da grana.
-import { E, por, tirar, lista, um } from './estado.js?v=4';
-import { key, mais, sem } from './datas.js?v=4';
-import { R, CAT, lerGasto, lerRecibo, valor, conta, posso, categoria } from './dinheiro.js?v=4';
-import { lerImagem } from './recibo.js?v=4';
+import { E, por, tirar, lista, um } from './estado.js?v=5';
+import { key, mais, sem } from './datas.js?v=5';
+import { R, CAT, lerGasto, lerRecibo, valor, conta, posso, categoria } from './dinheiro.js?v=5';
+import { lerImagem } from './recibo.js?v=5';
 let U, novo = null, tudo = false;
 export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), dm = k => +k.slice(8) + '/' + +k.slice(5, 7);
@@ -16,12 +16,12 @@ export function vencem() { const out = []; for (let i = -5; i < 7; i++) { const 
 
 export function desenha() {
   const c = estado(), { esc, CIR } = U, tem = um('renda', 0) || c.ent;
-  const grande = v => { const [a, b] = R(Math.abs(v)).replace(/^R\$\s*/, '').split(','); return `<p class="n1 ${v < 0 ? 'neg' : ''}"><small>R$</small>${v < 0 ? '−' : ''}${a}${b === '00' || a.length > 5 ? '' : `<small>,${b}</small>`}</p>`; };
-  $('livre').innerHTML = tem ? `${grande(c.livre)}<p>${c.livre > 0 ? `Livres até o dia ${c.ult}. Dá ${R(c.dia)} por dia.` : 'O mês já passou do que entrou.'}</p><button class="lk" data-g="conta">Ver a conta</button>` : `<p>Diga quanto entra por mês, e aqui aparece quanto sobra para gastar.</p><button class="bt larga" data-g="renda">Colocar quanto entra</button>`;
+  const grande = v => { const [a] = R(Math.abs(v)).replace(/^R\$\s*/, '').split(','); return `<p class="n1 ${v < 0 ? 'neg' : ''}"><small>R$</small>${v < 0 ? '−' : ''}${a}</p>`; };
+  $('livre').innerHTML = tem ? `${grande(c.livre)}<p>${c.livre > 0 ? `Livres até o dia ${c.ult}.<br>São ${R(c.dia)} por dia.` : 'O mês já passou do que entrou.'}</p><button class="lk" data-g="conta">Ver a conta</button>` : `<h2>Grana</h2><button class="bt" data-g="renda">Colocar quanto entra</button>`;
   const G = lista('gas').sort((a, b) => a.d === b.d ? (a.id < b.id ? 1 : -1) : a.d < b.d ? 1 : -1), V = tudo ? G.slice(0, 200) : G.slice(0, 5);
-  $('gastos').innerHTML = V.map(g => `<button class="ln" data-g="ver" data-i="${esc(g.id)}"><span>${esc(g.t)}<em>${g.d === key() ? 'Hoje' : g.d === mais(-1) ? 'Ontem' : dm(g.d)}, ${g.in ? 'entrou' : esc((CAT[g.c] || CAT.outros).toLowerCase())}</em></span><b class="${g.in ? 'mais' : ''}">${g.in ? '+ ' : ''}${R(g.v)}</b></button>`).join('') + (G.length > 5 ? `<button class="lk" data-g="tudo">${tudo ? 'Mostrar menos' : 'Ver todos'}</button>` : '') || '<p class="vz" style="padding-top:16px">Nada anotado ainda.</p>';
-  const m = mes(); $('fixas').innerHTML = lista('fix').sort((a, b) => a.dia - b.dia).map(f => `<div class="ln"><button data-g="fixa" data-i="${esc(f.id)}">${esc(f.t)}<em>Todo dia ${f.dia}, ${R(f.v)}</em></button><button class="ck" data-g="pagou" data-i="${esc(f.id)}" data-m="${m}" aria-pressed="${!!f.pago?.[m]}" aria-label="Marcar ${esc(f.t)} como paga">${CIR}</button></div>`).join('') || '<p class="vz" style="padding-top:16px">Cadastre uma vez, e elas voltam todo mês.</p>';
-  $('potes').innerHTML = lista('pot').map(p => { const n = p.alvo ? Math.min(100, Math.round((p.v || 0) / p.alvo * 100)) : 0; return `<button class="ln" data-g="pote" data-i="${esc(p.id)}"><svg class="pote" viewBox="0 0 40 52" aria-hidden="true"><clipPath id="c${esc(p.id)}"><path d="M8 14h24c4 3 5 7 5 11v17c0 4-3 7-7 7H10c-4 0-7-3-7-7V25c0-4 1-8 5-11z"/></clipPath><rect x="0" y="${49 - 35 * n / 100}" width="40" height="36" fill="#F1A4AC" stroke="none" clip-path="url(#c${esc(p.id)})"/><path d="M8 14h24c4 3 5 7 5 11v17c0 4-3 7-7 7H10c-4 0-7-3-7-7V25c0-4 1-8 5-11zM9 5h22v6H9z"/></svg><span>${esc(p.t)}<em>${R(p.v || 0)}${p.alvo ? ' de ' + R(p.alvo) : ''}</em></span></button>`; }).join('') || '<p class="vz" style="padding-top:16px">Um pote para cada sonho: dezembro, carro, um só seu.</p>';
+  $('gastos').innerHTML = V.map(g => `<button class="ln" data-g="ver" data-i="${esc(g.id)}"><span>${esc(g.t)}<em>${g.d === key() ? 'Hoje' : g.d === mais(-1) ? 'Ontem' : dm(g.d)}, ${g.in ? 'entrou' : esc((CAT[g.c] || CAT.outros).toLowerCase())}</em></span><b class="${g.in ? 'mais' : ''}">${g.in ? '+ ' : ''}${R(g.v)}</b></button>`).join('') + (G.length > 5 ? `<button class="lk" data-g="tudo">${tudo ? 'Mostrar menos' : 'Ver todos'}</button>` : '') || ''; $('sga').hidden = !G.length;
+  const m = mes(); $('fixas').innerHTML = lista('fix').sort((a, b) => a.dia - b.dia).map(f => `<div class="ln"><button data-g="fixa" data-i="${esc(f.id)}">${esc(f.t)}<em>Todo dia ${f.dia}, ${R(f.v)}</em></button><button class="ck" data-g="pagou" data-i="${esc(f.id)}" data-m="${m}" aria-pressed="${!!f.pago?.[m]}" aria-label="Marcar ${esc(f.t)} como paga">${CIR}</button></div>`).join('') || '<p class="vz">Cadastre uma vez, e elas voltam todo mês.</p>';
+  $('potes').innerHTML = lista('pot').map(p => { const n = p.alvo ? Math.min(100, Math.round((p.v || 0) / p.alvo * 100)) : 0; return `<button class="ln" data-g="pote" data-i="${esc(p.id)}"><svg class="pote" viewBox="0 0 40 52" aria-hidden="true"><clipPath id="c${esc(p.id)}"><path d="M8 14h24c4 3 5 7 5 11v17c0 4-3 7-7 7H10c-4 0-7-3-7-7V25c0-4 1-8 5-11z"/></clipPath><rect x="0" y="${49 - 35 * n / 100}" width="40" height="36" fill="#F1A4AC" stroke="none" clip-path="url(#c${esc(p.id)})"/><path d="M8 14h24c4 3 5 7 5 11v17c0 4-3 7-7 7H10c-4 0-7-3-7-7V25c0-4 1-8 5-11zM9 5h22v6H9z"/></svg><span>${esc(p.t)}<em>${R(p.v || 0)}${p.alvo ? ' de ' + R(p.alvo) : ''}</em></span></button>`; }).join('') || '<p class="vz">Um pote para cada sonho: dezembro, carro, um só seu.</p>';
 }
 function confirma(g, id = '') {
   novo = { ...g, id };
