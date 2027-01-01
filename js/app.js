@@ -1,11 +1,11 @@
-import { E, por, tirar, lista, um } from './estado.js?v=8';
-import * as N from './nuvem.js?v=8';
-import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=8';
-import * as G from './grana.js?v=8';
-import * as V from './livros.js?v=8';
-import * as M_ from './meses.js?v=8';
-import * as X from './financas.js?v=8';
-import * as F_ from './fin.js?v=8';
+import { E, por, tirar, lista, um } from './estado.js?v=9';
+import * as N from './nuvem.js?v=9';
+import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=9';
+import * as G from './grana.js?v=9';
+import * as V from './livros.js?v=9';
+import * as M_ from './meses.js?v=9';
+import * as X from './financas.js?v=9';
+import * as F_ from './fin.js?v=9';
 const $ = i => document.getElementById(i), esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), C = s => s.replace(/^./, c => c.toUpperCase());
 const AR = { pro: 'Profissional', pes: 'Pessoal', esp: 'Espiritual', fin: 'Financeira' };
 const CIR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12.300 2.700 2.700L16 9.700"/></svg>';
@@ -94,6 +94,7 @@ $('arq').onchange = async e => { const f = e.target.files[0]; e.target.value = '
 $('arqs').onchange = e => { const F = [...e.target.files]; e.target.value = ''; if (F.length) M_.receber(F, reduzir); };
 $('fe').onsubmit = async e => { e.preventDefault(); $('erro').textContent = ''; $('bte').disabled = true; $('bte').textContent = 'Entrando...'; try { await N.entrar($('email').value, $('senha').value); $('senha').value = ''; $('email').value = ''; ir('hoje'); } catch (x) { $('erro').textContent = x.message; } $('bte').disabled = false; $('bte').textContent = 'Entrar'; };
 $('esq').onclick = async () => { if (!$('email').value.includes('@')) { $('erro').textContent = 'Escreva o seu e-mail primeiro.'; return; } try { await N.esqueci($('email').value); $('erro').textContent = 'Se essa conta existir, o link chega no e-mail.'; } catch { $('erro').textContent = 'Sem internet agora. Tente de novo.'; } };
+$('arqf').onchange = e => { const F = [...e.target.files]; e.target.value = ''; if (F.length) X.prints(F); };
 $('arqc').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) G.foto(f, reduzir); };
 $('arqj').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) X.arquivo(f); };
 document.addEventListener('change', e => { if (e.target.dataset?.muda) G.muda(e.target); });

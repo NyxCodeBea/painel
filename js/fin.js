@@ -1,6 +1,6 @@
 // Motor das finanças: recebe os dados e a data, devolve as contas. Não grava nada e não conhece a tela.
 // Valores em centavos inteiros. Previsto é calculado na hora; só vira movimentação quando ela confirma.
-import { key, mais } from './datas.js?v=8';
+import { key, mais } from './datas.js?v=9';
 const pad = n => String(n).padStart(2, '0');
 export const mesDe = d => d.slice(0, 7);
 export const addM = (m, n) => { const t = +m.slice(0, 4) * 12 + +m.slice(5, 7) - 1 + n; return `${Math.floor(t / 12)}-${pad(t % 12 + 1)}`; };
@@ -38,10 +38,11 @@ export const usada = (S, c, s) => ['mov', 'rec'].some(k => L(S, k).some(x => s ?
 const PISTA = [['ali', 0, /mercado|supermerc|padaria|açougue|feira|hortifr|atacad/], ['ali', 2, /ifood|delivery|rappi/], ['ali', 1, /café|lanche|almoço|jantar|restaurante|pizza|hamb|sorvete|açaí|bar(\s|$)|comida|doce/], ['tra', 0, /uber|(^|\s)99(\s|$)|táxi/], ['tra', 1, /gasolina|combust|posto|etanol/], ['tra', 2, /ônibus|passagem/], ['tra', 3, /estaciona|pedágio/],
   ['sau', 0, /farmácia|remédio|drog/], ['sau', 1, /médic|dentista|consulta/], ['sau', 2, /exame/], ['bel', 1, /unha|manicure/], ['bel', 0, /cabelo|salão|shampoo/], ['bel', 2, /skincare|creme|pele|sobrancelha|maquiag|perfume/], ['mor', 0, /aluguel/], ['mor', 2, /(^|\s)luz(\s|$)|energia/], ['mor', 3, /água/], ['mor', 4, /internet|wi-?fi/], ['mor', 1, /condom/], ['mor', 5, /(^|\s)gás(\s|$)/], ['mor', 6, /limpeza|móve/],
   ['ass', 0, /netflix|disney|hbo|prime|globoplay/], ['ass', 1, /spotify|deezer/], ['ass', 3, /claude|chatgpt|gemini/], ['esp', 1, /muay/], ['esp', 0, /academia/], ['edu', 1, /livro/], ['edu', 0, /curso|faculdade|escola/], ['edu', 2, /caderno|papelaria/], ['ves', 0, /roupa|blusa|calça|vestido|camis/], ['ves', 1, /sapato|tênis|sandália/], ['fam', 0, /presente/], ['pet', 0, /ração|petshop|pet shop/], ['pet', 1, /veterin/], ['tec', 0, /celular|notebook|fone/], ['fe', 0, /vela|terreiro|guias/], ['fe', 1, /doação|dízimo/], ['laz', 1, /viagem|hotel/], ['laz', 2, /cinema|show/], ['laz', 0, /festa|passeio|jogo/], ['obr', 2, /imposto|ipva|iptu/], ['obr', 1, /tarifa|anuidade/]];
+const semAc = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // banco escreve FARMACIA, sem acento
 export function adivinha(S, t, tp = 'des') {
   t = t.toLowerCase(); const ja = L(S, 'mov').filter(m => m.tp === tp && m.c && m.t?.toLowerCase() === t).pop(); if (ja) return [ja.c, ja.s || '']; // aprende com o que ela já escolheu
   if (tp === 'rec') return [/sal[áa]rio/.test(t) ? 'sal' : /pr[óo]-?labore/.test(t) ? 'pro' : /comiss/.test(t) ? 'com' : /presente/.test(t) ? 'pre' : 'our', ''];
-  const a = PISTA.find(([, , r]) => r.test(t)), K = a && cats(S)[a[0]]; return K && !K.oc ? [a[0], K.s.some(x => x.id === a[0] + a[1]) ? a[0] + a[1] : ''] : ['', ''];
+  const n = semAc(t), a = PISTA.find(([, , r]) => r.test(t) || new RegExp(semAc(r.source)).test(n)), K = a && cats(S)[a[0]]; return K && !K.oc ? [a[0], K.s.some(x => x.id === a[0] + a[1]) ? a[0] + a[1] : ''] : ['', ''];
 }
 
 // ---------- dia útil ----------

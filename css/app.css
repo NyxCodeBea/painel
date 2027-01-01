@@ -137,3 +137,4 @@ dialog{inset:0;margin:auto;width:480px;height:max-content;max-height:calc(100dvh
 
 .r,.av .r,#livre .r{font-variant-numeric:lining-nums!important}
 .rt strong{font-weight:500;color:var(--tinta);font-size:var(--n)}.rt+.dd .cp{margin-top:8px}
+.fo_>button:first-child,.fo_>b{opacity:.5}.av_{color:var(--rosaf)}
