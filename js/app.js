@@ -1,18 +1,19 @@
-import { E, por, tirar, lista, um } from './estado.js?v=28';
-import * as N from './nuvem.js?v=28';
-import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=28';
-import * as G from './grana.js?v=28';
-import * as V from './livros.js?v=28';
-import * as M_ from './meses.js?v=28';
-import * as X from './financas.js?v=28';
-import * as DS from './desejos.js?v=28';
-import * as RO from './roleta.js?v=28';
-import * as FO from './folhinha.js?v=28';
-import * as MS from './mensal.js?v=28';
-import * as CA from './calendario.js?v=28';
-import * as SM from './semana.js?v=28';
-import * as BN from './banco.js?v=28';
-import * as F_ from './fin.js?v=28';
+import { E, por, tirar, lista, um } from './estado.js?v=29';
+import * as N from './nuvem.js?v=29';
+import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=29';
+import * as G from './grana.js?v=29';
+import * as V from './livros.js?v=29';
+import * as M_ from './meses.js?v=29';
+import * as X from './financas.js?v=29';
+import * as DS from './desejos.js?v=29';
+import * as RO from './roleta.js?v=29';
+import { arte } from './icones.js?v=29';
+import * as FO from './folhinha.js?v=29';
+import * as MS from './mensal.js?v=29';
+import * as CA from './calendario.js?v=29';
+import * as SM from './semana.js?v=29';
+import * as BN from './banco.js?v=29';
+import * as F_ from './fin.js?v=29';
 const $ = i => document.getElementById(i), esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), C = s => s.replace(/^./, c => c.toUpperCase());
 const AR = { pro: 'Profissional', pes: 'Pessoal', esp: 'Espiritual', fin: 'Financeira' };
 const CIR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12.300 2.700 2.700L16 9.700"/></svg>';
@@ -34,10 +35,15 @@ function agenda() {
 }
 const alvo = a => { const x = E().alvo[a]; return !x || x.del || !x.t || (x.ok && x.ok !== sem()) ? null : x; };
 
+// Os próximos dias: o dia aparece uma vez só, grande, e ao lado o que tem nele, com desenho e cor.
+function porDia(L, h) {
+  const G_ = []; for (const e of L) { const u = G_[G_.length - 1]; u?.k === e.k ? u.l.push(e) : G_.push({ k: e.k, l: [e] }); }
+  return G_.map(({ k, l }) => `<div class="dgr ${k === h ? 'h' : ''}"><div class="dgd"><span>${k === h ? 'Hoje' : SD[wd(k)]}</span><b>${+k.slice(8)}</b>${k.slice(0, 7) !== h.slice(0, 7) ? `<span>${new Date(k + 'T12:00').toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</span>` : ''}</div><div class="dgl">${l.map(e => `<div class="ln ${e.ok ? 'ok' : ''}"><i class="stk t-${e.fix ? 'fin' : e.a || 'pes'}">${arte(FO.desenho(e))}</i><button class="o" ${e.prox ? 'data-j="prox" data-i' : e.cal ? 'data-c="ver" data-i' : e.fix ? 'data-g="ev" data-i' : 'data-ev'}="${esc(e.id)}" data-k="${k}"><span class="tx">${esc(e.t)}</span><em>${[e.h, e.x || AR[e.a]].filter(Boolean).map(esc).join(', ')}</em></button>${e.cal || e.prox ? '' : e.fix ? ck(`data-g="ev" data-i="${esc(e.id)}"`, 0, e.t) : ck(`data-ok="${esc(e.id)}" data-k="${k}"`, e.ok, e.t)}</div>`).join('')}</div></div>`).join('') || '<p class="vz">Semana livre.</p>';
+}
 const draw = () => F_.numaVez(desenhaTudo);
 function desenhaTudo() {
   const h = key(); $('nome').textContent = um('nome', '2027'); $('data').textContent = `${C(LD[wd(h)])}, ${+h.slice(8)} ${new Date().toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}`;
-  $('agenda').innerHTML = agenda().map(e => `<div class="ln ${e.ok ? 'ok' : ''}"><div class="dq">${e.k === h ? 'Hoje' : e.k < h || e.k > mais(6) ? +e.k.slice(8) + '/' + +e.k.slice(5, 7) : SD[wd(e.k)]}${e.h ? `<em>${esc(e.h)}</em>` : ''}</div><button class="o" ${e.prox ? 'data-j="prox" data-i' : e.cal ? 'data-c="ver" data-i' : e.fix ? 'data-g="ev" data-i' : 'data-ev'}="${esc(e.id)}" data-k="${e.k}"><span class="tx">${esc(e.t)}</span><em>${esc(e.x || AR[e.a])}</em></button>${e.cal || e.prox ? '' : e.fix ? ck(`data-g="ev" data-i="${esc(e.id)}"`, 0, e.t) : ck(`data-ok="${esc(e.id)}" data-k="${e.k}"`, e.ok, e.t)}</div>`).join('') || '<p class="vz">Semana livre.</p>'; $('lcal').hidden = CA.ligado();
+  $('agenda').innerHTML = porDia(agenda(), h); $('lcal').hidden = CA.ligado();
   SM.desenha(); FO.desenha();
   const D = N.estudos(), s0 = sem();
   const dias = [0, 1, 2, 3, 4, 5, 6].map(i => mais(i, s0));

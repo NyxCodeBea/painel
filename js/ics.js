@@ -1,5 +1,5 @@
 // Entende o arquivo de calendário e devolve só os dias que interessam. Não busca nem grava nada.
-import { key, mais, wd } from './datas.js?v=28';
+import { key, mais, wd } from './datas.js?v=29';
 const p2 = n => String(n).padStart(2, '0');
 const limpa = s => s.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').replace(/\s+/g, ' ').trim();
 // Hora escrita em outro fuso vira a hora do aparelho.
