@@ -1,12 +1,14 @@
 // O ano em revistas: cada mês tem capa, metas, fotos e lembranças próprias. Tudo é separado pela data,
 // então a virada do mês acontece sozinha e o mês que passou continua guardado.
-import { E, por, tirar, lista, um } from './estado.js?v=30';
-import { key } from './datas.js?v=30';
-import { R } from './dinheiro.js?v=30';
-import { gastou } from './grana.js?v=30';
-import * as N from './nuvem.js?v=30';
-import * as DS from './desejos.js?v=30';
-import * as V from './livros.js?v=30';
+import { E, por, tirar, lista, um } from './estado.js?v=31';
+import { key } from './datas.js?v=31';
+import { R } from './dinheiro.js?v=31';
+import { gastou } from './grana.js?v=31';
+import * as N from './nuvem.js?v=31';
+import * as DS from './desejos.js?v=31';
+import { desenho } from './folhinha.js?v=31';
+import { arte } from './icones.js?v=31';
+import * as V from './livros.js?v=31';
 let U, aberto = '', vendo = ''; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), PAG = 100, FOTOS = 5;
 export const agora = () => key().slice(0, 7);
@@ -20,10 +22,15 @@ export const metas = m => lista('mm').filter(x => x.rep ? m >= x.m && (!x.ate ||
 
 function leitura(m) { const l = livros(m).length, p = soma(m); return { ok: l > 0 || p >= PAG, pc: l ? 100 : Math.min(100, p), tx: l ? `${l === 1 ? 'Um livro lido' : l + ' livros lidos'}${p ? `, ${p} páginas` : ''}` : `${p} de ${PAG} páginas` }; }
 function momentos(m) { const n = N.fotosDe(m).length; return { ok: n >= FOTOS, pc: Math.min(100, n / FOTOS * 100), tx: `${n} de ${FOTOS}` }; }
-const auto = (t, r, at) => `<button class="ln au" ${at}><span>${t}<em>${r.tx}</em><i class="ba"><i style="width:${r.pc}%"></i></i></span><span class="ck" aria-hidden="true" data-ok-="${r.ok ? 1 : 0}">${U.CIR}</span></button>`;
-const linha = (x, m) => `<div class="ln ${x.ok?.[m] ? 'ok' : ''}"><button data-m="vermeta" data-i="${U.esc(x.id)}"><span class="tx">${U.esc(x.t)}</span>${x.rep ? '<em>Todo mês</em>' : ''}</button><button class="ck" data-m="feita" data-i="${U.esc(x.id)}" data-k="${m}" aria-pressed="${!!x.ok?.[m]}" aria-label="Marcar ${U.esc(x.t)}">${U.CIR}</button></div>`;
+// Leitura enche uma fileira de dez livrinhos, um a cada dez páginas. Fotos enchem cinco lugares com as próprias fotos.
+const FLOR = '<svg viewBox="0 0 24 24"><use href="#flr"/></svg>';
+const auto = (t, r, at, fig, d) => `<button class="mg mga ${r.ok ? 'ok_' : ''}" ${at}>${arte(d)}<span><b>${t}</b><em>${r.tx}</em></span>${fig}</button>`;
+const figL = r => `<i class="lvz" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${r.pc >= (i + 1) * 10 ? 'f' : ''}"></i>`).join('')}</i>`;
+const figF = m => { const F = N.fotosDe(m); return `<i class="ftz" aria-hidden="true">${Array.from({ length: FOTOS }, (_, i) => `<i class="${F[i] ? 'f' : ''}">${F[i] && N.foto(F[i]) ? `<img src="${N.foto(F[i])}" alt="">` : ''}</i>`).join('')}</i>`; };
+let buscou = 0; export const trazFotos = () => { const m = agora(); if (Date.now() > buscou && N.fotosDe(m).slice(0, FOTOS).some(f => !N.foto(f))) { buscou = Date.now() + 15000; N.carregarMes(m).then(() => U.draw()); } };
+const linha = (x, m) => `<div class="mg ${x.ok?.[m] ? 'ok' : ''}"><button class="mgb" data-m="vermeta" data-i="${U.esc(x.id)}">${arte(desenho({ t: x.t, a: x.a }))}<span><b class="tx">${U.esc(x.t)}</b>${x.rep ? '<em>Todo mês</em>' : ''}</span></button><button class="ck tkf" data-m="feita" data-i="${U.esc(x.id)}" data-k="${m}" aria-pressed="${!!x.ok?.[m]}" aria-label="Marcar ${U.esc(x.t)}">${FLOR}</button></div>`;
 // Metas do mês em uma área. Leitura e fotos se contam sozinhas.
-export const htmlMetas = (m, area) => (!area || area === 'pes' ? auto('Ler um livro ou 100 páginas', leitura(m), m === agora() ? 'data-m="ler"' : 'disabled') + auto('Guardar 5 fotos de momentos bons', momentos(m), area ? `data-m="abre" data-k="${m}"` : 'data-m="pega"') : '') + metas(m).filter(x => !area || x.a === area).map(x => linha(x, m)).join('');
+export const htmlMetas = (m, area) => { const h = (!area || area === 'pes' ? auto('Ler um livro ou 100 páginas', leitura(m), m === agora() ? 'data-m="ler"' : 'disabled', figL(leitura(m)), 'livro') + auto('Guardar 5 fotos de momentos bons', momentos(m), area ? `data-m="abre" data-k="${m}"` : 'data-m="pega"', figF(m), 'foto') : '') + metas(m).filter(x => !area || x.a === area).map(x => linha(x, m)).join(''); return h && `<div class="mgs">${h}</div>`; };
 
 // O alto do Mural: as cinco fotos do mês, com lugar marcado para as que faltam.
 let busca = 0;

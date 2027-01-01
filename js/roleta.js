@@ -1,8 +1,8 @@
 // A roleta dos restaurantes: ela guarda os que quer conhecer, gira e a roleta escolhe o do mês.
-import { E, por, tirar, lista } from './estado.js?v=30';
-import { key, mais, wd } from './datas.js?v=30';
-import * as N from './nuvem.js?v=30';
-import { estrelas, EST } from './livros.js?v=30';
+import { E, por, tirar, lista } from './estado.js?v=31';
+import { key, mais, wd } from './datas.js?v=31';
+import * as N from './nuvem.js?v=31';
+import { estrelas, EST } from './livros.js?v=31';
 let U, ed = null, girando = 0, graus = 0, pediu = ''; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), META = 12, CORES = ['#F8EBEB', '#F1A4AC', '#F3EFE4', '#DDB9BD', '#ECE8F1', '#F6D3D6'];
 const mes = () => key().slice(0, 7), nomeM = m => new Date(m + '-15T12:00').toLocaleDateString('pt-BR', { month: 'long' }), dia = d => +d.slice(8) + '/' + +d.slice(5, 7);
