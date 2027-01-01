@@ -1,6 +1,7 @@
 // Estante: qual livro, a nota e o que ela aprendeu.
-import { E, por, lista } from './estado.js?v=35';
-import { key } from './datas.js?v=35';
+import { E, por, lista } from './estado.js?v=36';
+import { key } from './datas.js?v=36';
+import { vaso } from './vaso.js?v=36';
 let U, L = null; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i);
 export const EST = '<svg viewBox="0 0 24 24"><path d="M12 3l2.700 5.700 6.200.8-4.600 4.300 1.200 6.200L12 17l-5.500 3 1.200-6.200L3.100 9.500l6.200-.8z"/></svg>';
@@ -11,8 +12,8 @@ export const estrelas = n => `<span class="es5" role="img" aria-label="Nota ${n}
 export function desenha() {
   const { esc } = U, T = lista('liv'), n = lidos().length;
   const li = lidos(), ALT = [96, 112, 104, 120, 100, 116, 92, 108, 120, 104];
-  const prat = ALT.map((al, i) => li[i] ? `<i class="l c${i % 3}" style="height:${al}px"><span>${esc(li[i].t)}</span></i>` : `<i style="height:${al}px"></i>`).join('');
-  $('nl').innerHTML = prat; $('nl').setAttribute('aria-label', `Abrir a estante: ${n} de dez lidos`); $('nl2').innerHTML = prat;
+  const prat = ALT.map((al, i) => li[i] ? `<i class="l t_${tipo(li[i])}" style="height:${al}px"><span>${esc(li[i].t)}</span></i>` : `<i style="height:${al}px"></i>`).join('');
+  $('nl').innerHTML = `<span class="avh">${!n ? 'dez lugares esperando' : n >= 10 ? 'estante cheia' : `${n} de dez lidos`}</span><span class="prat">${prat}</span>${vaso(Math.min(n, 10))}`; $('nl').setAttribute('aria-label', `Abrir a estante: ${n} de dez lidos`); $('nl2').innerHTML = prat;
   $('lvs').innerHTML = ['lendo', 'lido', 'quero'].map(s => { const g = T.filter(l => l.st === s).reverse(); return g.length ? `<section class="se"><h3>${{ lendo: 'Lendo agora', lido: 'Lidos', quero: 'Quero ler' }[s]}</h3><div>${g.map(l => `<button class="lv" data-b="abre" data-i="${esc(l.id)}"><span class="li1" aria-hidden="true">${esc(l.t)}</span><span><b>${esc(l.t)}</b><em>${[esc(l.au || ''), TIPO[tipo(l)].toLowerCase()].filter(Boolean).join(', ')}</em>${l.n ? estrelas(l.n) : ''}${l.ap ? `<p>${esc(l.ap)}</p>` : ''}</span></button>`).join('')}</div></section>` : ''; }).join('') || '<p class="vz">O primeiro livro aparece aqui, com a nota e o que você aprendeu.</p>';
 }
 function form(l, id = '') {

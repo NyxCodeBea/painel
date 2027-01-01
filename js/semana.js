@@ -1,11 +1,11 @@
 // A semana dela: o que quer resolver, dito de uma vez, e o fechamento no fim de semana.
-import { E, por, tirar, lista, um } from './estado.js?v=35';
-import { key, mais, sem, wd, ler, LD } from './datas.js?v=35';
-import * as G from './grana.js?v=35';
-import { desenho } from './folhinha.js?v=35';
-import { arte } from './icones.js?v=35';
-import { vaso } from './vaso.js?v=35';
-import * as DS from './desejos.js?v=35';
+import { E, por, tirar, lista, um } from './estado.js?v=36';
+import { key, mais, sem, wd, ler, LD } from './datas.js?v=36';
+import * as G from './grana.js?v=36';
+import { desenho } from './folhinha.js?v=36';
+import { arte } from './icones.js?v=36';
+import { vaso } from './vaso.js?v=36';
+import * as DS from './desejos.js?v=36';
 let U, alvo, AR, ed = null, fechando = false, dito = '', quando = '', passos = {}; export const ligar = (u, a, ar) => { U = u; alvo = a; AR = ar; };
 const $ = i => document.getElementById(i), C = s => s.replace(/^./, c => c.toUpperCase());
 const fds = () => [0, 6].includes(wd(key())), prox = () => mais(7, sem()), fechou = () => um('fechou', '') === sem();

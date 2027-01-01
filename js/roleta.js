@@ -1,8 +1,8 @@
 // A roleta dos restaurantes: ela guarda os que quer conhecer, gira e a roleta escolhe o do mês.
-import { E, por, tirar, lista } from './estado.js?v=35';
-import { key, mais, wd } from './datas.js?v=35';
-import * as N from './nuvem.js?v=35';
-import { estrelas, EST } from './livros.js?v=35';
+import { E, por, tirar, lista } from './estado.js?v=36';
+import { key, mais, wd } from './datas.js?v=36';
+import * as N from './nuvem.js?v=36';
+import { estrelas, EST } from './livros.js?v=36';
 let U, ed = null, girando = 0, graus = 0, pediu = ''; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), META = 12, CORES = ['#F8EBEB', '#F1A4AC', '#F3EFE4', '#DDB9BD', '#ECE8F1', '#F6D3D6'];
 const mes = () => key().slice(0, 7), nomeM = m => new Date(m + '-15T12:00').toLocaleDateString('pt-BR', { month: 'long' }), dia = d => +d.slice(8) + '/' + +d.slice(5, 7);
@@ -26,11 +26,11 @@ function roda_(L) {
   const q = voltas(L), p = 360 / q, R = Math.round(q * (LARG + 24) / (2 * Math.PI)), d = R - 64, xy = (a, r) => `${(R + r * Math.sin(a * Math.PI / 180)).toFixed(1)} ${(R - r * Math.cos(a * Math.PI / 180)).toFixed(1)}`;
   return `<div class="rwj"><svg class="rsp" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14l-7 17z"/></svg><div class="rw" style="width:${R * 2}px;height:${R * 2}px;margin-left:${-R}px;top:${40 + ALT / 2}px"><svg viewBox="0 0 ${R * 2} ${R * 2}" aria-hidden="true"><circle cx="${R}" cy="${R}" r="${d + 12}" fill="#fff"/>${Array.from({ length: q }, (_, i) => `<path d="M${R} ${R}L${xy((i - .5) * p, d)}A${d} ${d} 0 0 1 ${xy((i + .5) * p, d)}Z" fill="${CORES[i % 6]}"/>`).join('')}</svg>${Array.from({ length: q }, (_, i) => `<div class="rwc" style="transform:rotate(${(i * p).toFixed(2)}deg) translateY(${-R}px)">${cara(L[i % L.length])}<b>${U.esc(L[i % L.length].t)}</b></div>`).join('')}</div></div>`;
 }
-const leque = L => { const F = L.filter(x => x.f && N.foto(x.f)).slice(-3); return F.length ? `<span class="rsl" aria-hidden="true">${F.map(x => `<i><img src="${N.foto(x.f)}" alt=""></i>`).join('')}</span>` : disco(L, 1); };
+const leque = (L, D) => { const F = [...L.filter(x => x !== D && x.f && N.foto(x.f)).slice(-2), ...(D?.f && N.foto(D.f) ? [D] : L.filter(x => x.f && N.foto(x.f)).slice(0, L.length > 2 ? 1 : 0))]; return F.length ? `<span class="rsl" aria-hidden="true">${F.map(x => `<i><img src="${N.foto(x.f)}" alt=""></i>`).join('')}</span>` : disco(L, 1); };
 const cartao = x => `<button class="rsc" data-r="abre" data-i="${U.esc(x.id)}">${cara(x)}<b>${U.esc(x.t)}</b>${x.ok ? `<em>${dia(x.ok)}</em>${x.n ? estrelas(x.n) : ''}` : x.o ? `<em>${U.esc(x.o)}</em>` : ''}</button>`;
 export function desenha(vendo) {
   const L = roda(), F = fui(), D = doMes(), n = todos().length, vai = nomeM(mes());
-  $('rs-mu').innerHTML = `<button class="ln rsm" data-r="ir">${leque(L)}<span>${D ? U.esc(D.t) : n ? `${n} de ${META} guardados` : 'Monte a sua roleta'}<em>${D ? `O restaurante de ${vai}` : n ? F.length ? `${F.length === 1 ? 'Um já conhecido' : F.length + ' já conhecidos'}` : 'Um lugar novo por mês' : 'Você guarda os lugares e ela escolhe'}</em></span>${U.SETA}</button>`;
+  $('rs-mu').innerHTML = `<button class="rsm" data-r="ir">${leque(L, L.find(x => x.id === D?.id))}<span><b>${D ? U.esc(D.t) : n ? `${n} de ${META}` : 'Monte a sua roleta'}</b><em>${D ? `O restaurante de ${vai}` : n ? F.length ? `${F.length === 1 ? 'Um já conhecido' : F.length + ' já conhecidos'}` : 'Um lugar novo por mês' : 'Você guarda os lugares e ela escolhe'}</em></span>${U.SETA}</button>`;
   if (!vendo || girando) return;
   $('rs-q').textContent = D ? `em ${vai} é` : L.length > 1 ? `qual vai ser o de ${vai}?` : 'um lugar novo por mês';
   $('rs-to').innerHTML = D ? `<div class="rsb">${cara(D)}<h3>${U.esc(D.t)}</h3>${D.o ? `<p class="no">${U.esc(D.o)}</p>` : ''}</div>${D.ev && E().ev[D.ev] && !E().ev[D.ev].del ? `<p>Marcado para ${dia(E().ev[D.ev].d)}${E().ev[D.ev].h ? ', às ' + U.esc(E().ev[D.ev].h) : ''}.</p>` : ''}<div class="li"><button class="bt" data-r="fui" data-i="${U.esc(D.id)}">Já fui</button><button class="lk" data-r="marca" data-i="${U.esc(D.id)}">${D.ev && !E().ev[D.ev]?.del ? 'Mudar o dia' : 'Marcar o dia na agenda'}</button>${L.length > 1 ? '<button class="lk" data-r="outra">Girar de novo</button>' : ''}</div>`
