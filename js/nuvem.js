@@ -1,15 +1,30 @@
 // Conta e nuvem (Supabase), a mesma conta dos outros apps. A chave abaixo é PÚBLICA:
 // quem protege os dados é a regra do banco, em que cada conta só lê e grava a própria linha.
-import { E, trocar, juntar, aoSalvar, limpar } from './estado.js?v=5';
+import { E, trocar, juntar, aoSalvar, limpar } from './estado.js?v=6';
 const URL_ = 'https://hxskchxnljvkictkpgih.supabase.co', PUB = 'sb_publishable_kW43IRyYvWK1XbEkf2377Q_8sEGq1aX';
 const SK = 'painel.nuvem', DONO = 'painel.dono', FOTOS = 'painel.fotos', DIAS = 'painel.dias', TAB = '/rest/v1/painel_progress', TF = '/rest/v1/painel_fotos';
 const lerL = (k, p = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? p; } catch { return p; } };
 const porL = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-let sess = lerL(SK), aviso = '', rodando = null, denovo = false, relogio, mudou = 0, fotos = lerL(FOTOS, {}), dias = lerL(DIAS, {});
+let sess = lerL(SK), aviso = '', rodando = null, denovo = false, relogio, mudou = 0, fotos = lerL(FOTOS, {}), indice = lerL('painel.indice', {}), dias = lerL(DIAS, {});
 const ouvintes = [];
 export const aoSincronizar = f => ouvintes.push(f);
 export const conta = () => !!sess;
 export const foto = n => fotos[n]?.x || '';
+// As fotos dos meses são muitas: ficam num banco próprio do navegador, e cada mês só é baixado quando ela abre.
+const BD = 'painel-fotos', abreBD = () => new Promise((s, n) => { const r = indexedDB.open(BD, 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => s(r.result); r.onerror = n; });
+const bd = async (modo, f) => { try { const d = await abreBD(); return await new Promise((s, n) => { const t = d.transaction('f', modo), q = f(t.objectStore('f')); t.oncomplete = () => { d.close(); s(q?.result); }; t.onerror = t.onabort = () => { d.close(); n(); }; }); } catch { return null; } };
+const fixa = n => n === 'foto' || n === 'capa';
+const guardaLocal = (n, v) => { fotos[n] = v; if (fixa(n)) porL(FOTOS, { foto: fotos.foto, capa: fotos.capa }); else return bd('readwrite', s => s.put(v, n)); };
+const esvazia = () => { fotos = {}; dias = {}; indice = {}; bd('readwrite', s => s.clear()); };
+export const fotosDe = m => Object.keys(indice).filter(n => n.startsWith(`m-${m}-`)).sort();
+async function trazer(n, a) {
+  if (fotos[n]?.em === indice[n]) return;
+  const c = fixa(n) ? null : await bd('readonly', s => s.get(n)); if (c?.em === indice[n]) { fotos[n] = c; return; }
+  const q = await pedir(TF + '?select=dados,updated_at&nome=eq.' + encodeURIComponent(n), { headers: H(a) }), x = q.ok && (await q.json())[0];
+  if (x && sess && /^data:image\/(png|webp|jpeg);base64,[\w+/=]+$/.test(x.dados)) await guardaLocal(n, { x: x.dados, em: +new Date(x.updated_at) });
+}
+export async function carregarMes(m) { try { const a = navigator.onLine ? await ficha() : ''; for (const n of fotosDe(m)) await trazer(n, a); } catch {} }
+export async function apagarFoto(n) { const a = await ficha(), r = await pedir(TF + '?nome=eq.' + encodeURIComponent(n), { method: 'DELETE', headers: H(a) }); if (!r.ok) throw new Error('foto'); mexeu++; delete fotos[n]; delete indice[n]; porL('painel.indice', indice); await bd('readwrite', s => s.delete(n)); }
 export const estudos = () => dias;
 
 async function pedir(url, op = {}) {
@@ -32,7 +47,7 @@ export async function entrar(email, senha) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(r.status === 429 ? 'Muitas tentativas. Espere alguns minutos.' : r.status < 500 ? 'E-mail ou senha errados.' : 'A nuvem não respondeu. Tente de novo.');
   const id = j.user?.id || '', dono = lerL(DONO);
-  if (dono && dono !== id) { limpar(); fotos = {}; dias = {}; } // outra conta começa vazia
+  if (dono && dono !== id) { limpar(); esvazia(); } // outra conta começa vazia
   porL(DONO, id); abrir(j); await sincronizar();
 }
 export const esqueci = email => pedir('/auth/v1/recover?redirect_to=' + encodeURIComponent('https://nyxcodebea.github.io/traco/'), { method: 'POST', body: JSON.stringify({ email: email.trim() }) });
@@ -41,7 +56,7 @@ export async function sair() {
   clearTimeout(relogio); if (rodando) await rodando; await sincronizar(); clearTimeout(relogio);
   if (!sess) throw new Error('Entre de novo antes de sair, para nada se perder.');
   if (aviso) throw new Error('Preciso da nuvem para guardar tudo antes de sair. Tente de novo daqui a pouco.');
-  const a = sess.a; sess = null; mudou = 0; fotos = {}; dias = {}; limpar();
+  const a = sess.a; sess = null; mudou = 0; esvazia(); limpar();
   pedir('/auth/v1/logout?scope=local', { method: 'POST', headers: { Authorization: 'Bearer ' + a } }).catch(() => {});
 }
 const H = a => ({ Authorization: 'Bearer ' + a }), SOBE = a => ({ ...H(a), Prefer: 'resolution=merge-duplicates,return=minimal' });
@@ -52,15 +67,22 @@ async function buscarDias(a) {
   await Promise.all(Object.entries(T).map(async ([k, [t, c]]) => { try { const r = await pedir(`/rest/v1/${t}?select=x:data->${c}`, { headers: H(a) }); if (r.ok) dias[k] = Object.keys((await r.json())[0]?.x || {}).sort().slice(-60); } catch {} }));
   if (sess) porL(DIAS, dias);
 }
+let mexeu = 0, subindo = 0; // se uma foto subiu ou saiu durante a busca, a lista que chegou já está velha
 async function buscarFotos(a) {
+  const v = mexeu; if (subindo) return;
   const r = await pedir(TF + '?select=nome,updated_at', { headers: H(a) }); if (!r.ok) return;
-  for (const f of await r.json()) if (fotos[f.nome]?.em !== f.updated_at) { const q = await pedir(TF + '?select=dados,updated_at&nome=eq.' + encodeURIComponent(f.nome), { headers: H(a) }); const x = q.ok && (await q.json())[0]; if (x && /^data:image\/(png|webp|jpeg);base64,[\w+/=]+$/.test(x.dados)) fotos[f.nome] = { x: x.dados, em: x.updated_at }; }
-  if (sess) porL(FOTOS, fotos);
+  const novo = {}; for (const f of await r.json()) novo[f.nome] = +new Date(f.updated_at); if (!sess || v !== mexeu || subindo) return;
+  indice = novo; porL('painel.indice', indice);
+  for (const n of Object.keys(fotos)) if (!indice[n]) delete fotos[n]; // apagada em outro aparelho
+  for (const n of Object.keys(indice)) if (!n.startsWith('m-')) await trazer(n, a);
 }
 export async function guardarFoto(nome, dados) {
-  const a = await ficha(), em = new Date().toISOString(), r = await pedir(TF + '?on_conflict=user_id,nome', { method: 'POST', headers: SOBE(a), body: JSON.stringify({ nome, dados, updated_at: em }) });
-  if (!r.ok) throw new Error('foto');
-  fotos[nome] = { x: dados, em }; porL(FOTOS, fotos);
+  subindo++;
+  try {
+    const a = await ficha(), em = new Date().toISOString(), r = await pedir(TF + '?on_conflict=user_id,nome', { method: 'POST', headers: SOBE(a), body: JSON.stringify({ nome, dados, updated_at: em }) });
+    if (!r.ok) throw new Error('foto');
+    mexeu++; indice[nome] = +new Date(em); porL('painel.indice', indice); await guardaLocal(nome, { x: dados, em: +new Date(em) });
+  } finally { subindo--; }
 }
 export function sincronizar() {
   if (!sess) return Promise.resolve();
@@ -93,4 +115,5 @@ document.addEventListener('visibilitychange', () => {
   if (mudou && !aviso && Date.now() < sess.exp - 5000 && JSON.stringify(E()).length < 60000) { clearTimeout(relogio); const v = mudou; enviar(sess.a, true).then(() => { if (v === mudou) mudou = 0; }).catch(() => {}); }
 });
 addEventListener('online', () => sincronizar());
+export const semNuvem = () => !!aviso;
 export const situacao = () => aviso || (rodando ? 'Salvando...' : sess?.ult ? 'Tudo salvo na nuvem às ' + new Date(sess.ult).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.' : '');

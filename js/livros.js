@@ -1,6 +1,6 @@
 // Estante: qual livro, a nota e o que ela aprendeu.
-import { E, por, lista } from './estado.js?v=5';
-import { key } from './datas.js?v=5';
+import { E, por, lista } from './estado.js?v=6';
+import { key } from './datas.js?v=6';
 let U, L = null; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), EST = '<svg viewBox="0 0 24 24"><path d="M12 3l2.700 5.700 6.200.8-4.600 4.300 1.200 6.200L12 17l-5.500 3 1.200-6.200L3.100 9.500l6.200-.8z"/></svg>';
 const SIT = { lido: 'Já li', lendo: 'Estou lendo', quero: 'Quero ler' }, conta = l => l.st === 'lido' && !l.rom;
@@ -22,5 +22,5 @@ export function toque(D, b) {
   if (a === 'novo') form({}); else if (a === 'abre') form(E().liv[D.i], D.i);
   else if (a === 'st') { L.st = D.i; marca(); } else if (a === 'rom') { L.rom = +D.i; marca(); }
   else if (a === 'nota') { L.n = L.n === +D.i ? 0 : +D.i; $('bn').querySelectorAll('button').forEach((x, i) => x.classList.toggle('f', i < L.n)); }
-  else if (a === 'salva') { const t = $('bt_').value.trim(); if (!t) { $('be').textContent = 'Escreva o nome do livro.'; return; } por('liv', L.id, { t, au: $('ba').value.trim(), ap: $('bp').value.trim(), st: L.st, n: L.n, rom: L.rom, d: L.d || key() }); $('dlg').close(); U.draw(); }
+  else if (a === 'salva') { const t = $('bt_').value.trim(); if (!t) { $('be').textContent = 'Escreva o nome do livro.'; return; } por('liv', L.id, { t, au: $('ba').value.trim(), ap: $('bp').value.trim(), st: L.st, n: L.n, rom: L.rom, d: L.st !== 'lido' ? '' : (L.id && E().liv[L.id]?.st === 'lido' && L.d) || key() }); $('dlg').close(); U.draw(); }
 }
