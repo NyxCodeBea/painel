@@ -1,8 +1,8 @@
 // A semana dela: o que quer resolver, dito de uma vez, e o fechamento no fim de semana.
-import { E, por, tirar, lista, um } from './estado.js?v=25';
-import { key, mais, sem, wd, ler, LD } from './datas.js?v=25';
-import * as G from './grana.js?v=25';
-import * as DS from './desejos.js?v=25';
+import { E, por, tirar, lista, um } from './estado.js?v=26';
+import { key, mais, sem, wd, ler, LD } from './datas.js?v=26';
+import * as G from './grana.js?v=26';
+import * as DS from './desejos.js?v=26';
 let U, alvo, AR, ed = null, fechando = false, dito = '', quando = '', passos = {}; export const ligar = (u, a, ar) => { U = u; alvo = a; AR = ar; };
 const $ = i => document.getElementById(i), C = s => s.replace(/^./, c => c.toUpperCase());
 const fds = () => [0, 6].includes(wd(key())), prox = () => mais(7, sem()), fechou = () => um('fechou', '') === sem();

@@ -1,16 +1,17 @@
-import { E, por, tirar, lista, um } from './estado.js?v=25';
-import * as N from './nuvem.js?v=25';
-import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=25';
-import * as G from './grana.js?v=25';
-import * as V from './livros.js?v=25';
-import * as M_ from './meses.js?v=25';
-import * as X from './financas.js?v=25';
-import * as DS from './desejos.js?v=25';
-import * as MS from './mensal.js?v=25';
-import * as CA from './calendario.js?v=25';
-import * as SM from './semana.js?v=25';
-import * as BN from './banco.js?v=25';
-import * as F_ from './fin.js?v=25';
+import { E, por, tirar, lista, um } from './estado.js?v=26';
+import * as N from './nuvem.js?v=26';
+import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=26';
+import * as G from './grana.js?v=26';
+import * as V from './livros.js?v=26';
+import * as M_ from './meses.js?v=26';
+import * as X from './financas.js?v=26';
+import * as DS from './desejos.js?v=26';
+import * as FO from './folhinha.js?v=26';
+import * as MS from './mensal.js?v=26';
+import * as CA from './calendario.js?v=26';
+import * as SM from './semana.js?v=26';
+import * as BN from './banco.js?v=26';
+import * as F_ from './fin.js?v=26';
 const $ = i => document.getElementById(i), esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), C = s => s.replace(/^./, c => c.toUpperCase());
 const AR = { pro: 'Profissional', pes: 'Pessoal', esp: 'Espiritual', fin: 'Financeira' };
 const CIR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12.300 2.700 2.700L16 9.700"/></svg>';
@@ -36,7 +37,7 @@ const draw = () => F_.numaVez(desenhaTudo);
 function desenhaTudo() {
   const h = key(); $('nome').textContent = um('nome', '2027'); $('data').textContent = `${C(LD[wd(h)])}, ${+h.slice(8)} ${new Date().toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}`;
   $('agenda').innerHTML = agenda().map(e => `<div class="ln ${e.ok ? 'ok' : ''}"><div class="dq">${e.k === h ? 'Hoje' : e.k < h || e.k > mais(6) ? +e.k.slice(8) + '/' + +e.k.slice(5, 7) : SD[wd(e.k)]}${e.h ? `<em>${esc(e.h)}</em>` : ''}</div><button class="o" ${e.prox ? 'data-j="prox" data-i' : e.cal ? 'data-c="ver" data-i' : e.fix ? 'data-g="ev" data-i' : 'data-ev'}="${esc(e.id)}" data-k="${e.k}"><span class="tx">${esc(e.t)}</span><em>${esc(e.x || AR[e.a])}</em></button>${e.cal || e.prox ? '' : e.fix ? ck(`data-g="ev" data-i="${esc(e.id)}"`, 0, e.t) : ck(`data-ok="${esc(e.id)}" data-k="${e.k}"`, e.ok, e.t)}</div>`).join('') || '<p class="vz">Semana livre.</p>'; $('lcal').hidden = CA.ligado();
-  SM.desenha();
+  SM.desenha(); FO.desenha();
   const D = N.estudos(), s0 = sem();
   const dias = [0, 1, 2, 3, 4, 5, 6].map(i => mais(i, s0));
   $('apps').innerHTML = `<div class="gr" aria-hidden="true"><span></span>${dias.map(d => `<b class="${d === h ? 'h' : ''}">${SD[wd(d)][0]}</b>`).join('')}</div>` + [['idiomas', 'Idiomas'], ['python', 'Python'], ['ia', 'IA'], ['seg', 'Segurança']].map(([k, t]) => { const n = dias.filter(d => D[k]?.includes(d)).length; return `<div class="gr" role="img" aria-label="${t}: ${n} ${n === 1 ? 'dia' : 'dias'} nesta semana"><span>${t}</span>${dias.map(d => D[k]?.includes(d) ? '<svg class="f" viewBox="0 0 24 24"><use href="#flr"/></svg>' : '<i></i>').join('')}</div>`; }).join('');
@@ -46,7 +47,7 @@ function desenhaTudo() {
   if (tela === 'grana') G.desenha(); if (tela === 'fin') X.desenha(); V.desenha(); M_.desenha();
   $('cols').innerHTML = lista('cab').reverse().map(c => `<button class="id a-${c.a}" data-mv="${esc(c.id)}"><span>${esc(c.t)}</span><em>${c.a === 'dia' ? 'Um dia' : AR[c.a]}</em></button>`).join('') || '<p class="vz">Cabeça vazia. Aproveite.</p>';
   const foto = N.foto('foto'); document.querySelectorAll('.eu').forEach(i => { i.hidden = !foto; if (foto && i.src !== foto) i.src = foto; });
-  $('nuvem').textContent = N.situacao(); mapa();
+  $('nuvem').textContent = N.situacao(); FO.aviso(); mapa();
 }
 // Os textos compridos vão para onde há espaço, longe do rosto.
 function encaixa(l) { const o = [], v = [0, 3, 1, 4, 2].filter(i => i < l.length); [...l].sort((a, b) => b.t.length - a.t.length).forEach((c, i) => { o[v[i]] = c; }); return o; }
@@ -81,10 +82,10 @@ function mapa() {
 }
 function ir(v) { if (v !== 'mes') M_.fecha(); if (v !== 'fin') X.zera(); tela = v; $('app').dataset.t = v; document.querySelectorAll('.v').forEach(e => e.classList.toggle('on', e.id === v)); $('app').classList.toggle('on', v !== 'entrar'); document.querySelectorAll('#doca button').forEach(b => b.dataset.ir === ({ livros: 'mural', mes: 'mural', fin: 'grana' }[v] || v) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); scrollTo(0, 0); if (v !== 'entrar') draw(); }
 // Sem conta, a tela fica vazia: nada dela sobra escondido na página.
-function tranca() { ['revs', 'mcapa', 'mmetas', 'mfotos', 'mais_', 'tmetas', 'ano_', 'agenda', 'alvos', 'apps', 'pas', 'qd', 'cols', 'mem', 'nl', 'nl2', 'lvs', 'livre', 'passo', 'vence', 'gastos', 'onde', 'organiza', 'fi', 'mapa', 'dc', 'nome', 'data', 'nuvem'].forEach(i => { $(i).textContent = ''; }); [...document.querySelectorAll('.eu')].forEach(i => { i.removeAttribute('src'); i.hidden = true; }); if ($('dlg').open) $('dlg').close(); ir('entrar'); }
+function tranca() { ['revs', 'mcapa', 'mmetas', 'mfotos', 'mais_', 'tmetas', 'ano_', 'agenda', 'folhinha', 'alvos', 'apps', 'pas', 'qd', 'cols', 'mem', 'nl', 'nl2', 'lvs', 'livre', 'passo', 'vence', 'gastos', 'onde', 'organiza', 'fi', 'mapa', 'dc', 'nome', 'data', 'nuvem'].forEach(i => { $(i).textContent = ''; }); [...document.querySelectorAll('.eu')].forEach(i => { i.removeAttribute('src'); i.hidden = true; }); if ($('dlg').open) $('dlg').close(); ir('entrar'); }
 
 const abre = (t, h) => { $('dt').textContent = t; $('dc').innerHTML = h; if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0; $('dt').focus({ preventScroll: true }); };
-const UI = { esc, abre, CIR, MAIS, SETA: '<svg class="seta" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>', ir: v => { if ($('dlg').open) $('dlg').close(); ir(v); }, draw: () => draw() }; G.ligar(UI, BN.lembrete); BN.ligar(UI); V.ligar(UI); M_.ligar(UI); DS.ligar(UI, M_); SM.ligar(UI, alvo, AR); CA.ligar(UI); MS.ligar(UI); X.ligar(UI);
+const UI = { esc, abre, CIR, MAIS, SETA: '<svg class="seta" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>', ir: v => { if ($('dlg').open) $('dlg').close(); ir(v); }, draw: () => draw() }; G.ligar(UI, BN.lembrete); BN.ligar(UI); V.ligar(UI); M_.ligar(UI); DS.ligar(UI, M_); SM.ligar(UI, alvo, AR); CA.ligar(UI); MS.ligar(UI); FO.ligar(UI, AR); X.ligar(UI);
 const li = h => `<div class="li">${h}</div>`, SAI = '<button class="lk" data-sai>Fechar</button>';
 const pede = (t, v, k, p = '') => { abre(t, `<textarea id="fala" aria-label="${esc(t)}" placeholder="${esc(p)}">${esc(v)}</textarea><div class="li"><button class="bt" data-sv="${k}">Guardar</button>${SAI}</div>`); $('fala').focus(); };
 const dizDia = e => e.rep ? (e.rep.length === 7 ? 'Todo dia' : 'Toda semana: ' + e.rep.map(i => LD[i]).join(', ')) : C(quando(e.d));
@@ -104,7 +105,7 @@ async function reduzir(f, max = 1200, q = .88) { // deixa a foto leve e mantém 
 }
 $('arq').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; abre('Guardando', '<p>Só um instante.</p>'); try { await N.guardarFoto(qualFoto, await reduzir(f)); $('dlg').close(); draw(); } catch { abre('Não deu certo', `<p>A foto não foi guardada. Confira a internet e tente de novo.</p>${li(SAI)}`); } };
 $('arqs').onchange = e => { const F = [...e.target.files]; e.target.value = ''; if (F.length) M_.receber(F, reduzir); };
-$('fe').onsubmit = async e => { e.preventDefault(); $('erro').textContent = ''; $('bte').disabled = true; $('bte').textContent = 'Entrando...'; try { await N.entrar($('email').value, $('senha').value); $('senha').value = ''; $('email').value = ''; ir('hoje'); } catch (x) { $('erro').textContent = x.message; } $('bte').disabled = false; $('bte').textContent = 'Entrar'; };
+$('fe').onsubmit = async e => { e.preventDefault(); $('erro').textContent = ''; $('bte').disabled = true; $('bte').textContent = 'Entrando...'; try { await N.entrar($('email').value, $('senha').value); $('senha').value = ''; $('email').value = ''; FO.entrou(); ir('hoje'); } catch (x) { $('erro').textContent = x.message; } $('bte').disabled = false; $('bte').textContent = 'Entrar'; };
 $('esq').onclick = async () => { if (!$('email').value.includes('@')) { $('erro').textContent = 'Escreva o seu e-mail primeiro.'; return; } try { await N.esqueci($('email').value); $('erro').textContent = 'Se essa conta existir, o link chega no e-mail.'; } catch { $('erro').textContent = 'Sem internet agora. Tente de novo.'; } };
 $('arqf').onchange = e => { const F = [...e.target.files]; e.target.value = ''; if (F.length) X.prints(F); };
 $('arqe').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) BN.arquivo(f); };
@@ -127,6 +128,8 @@ document.addEventListener('click', async ev => {
   else if (D.b) V.toque(D, b);
   else if ('vira' in D) { viu(); troca(modo === 'mes' ? 'ano' : 'mes'); }
   else if (D.j) MS.toque(D, b);
+  else if (D.f === 'novo') pede(FO.nomeDia(D.k), '', 'g' + D.k, 'Dentista às 15h');
+  else if (D.f) FO.toque(D);
   else if (D.c) CA.toque(D, b);
   else if (D.w) SM.toque(D, b);
   else if (D.d) DS.toque(D);
@@ -141,7 +144,7 @@ document.addEventListener('click', async ev => {
   else if (D.ev && /^fechar a semana$/i.test(E().ev[D.ev].t)) SM.toque({ w: 'fechar' });
   else if (D.ev) { const e = E().ev[D.ev]; abre(e.t, `<p>${dizDia(e)}${e.h ? ', às ' + esc(e.h) : ''}</p>${e.rep ? '' : MS.comChips(D.ev)}${li(`<button class="bt" data-sai>Fechar</button>${e.rep ? '' : `<button class="lk" data-j="dia" data-i="${D.ev}">Mudar o dia</button>`}<button class="lk" data-tira="ev" data-i="${D.ev}">${e.rep ? 'Parar de repetir' : 'Apagar'}</button>`)}`); }
   else if (b.id === 'bom') pede('Um dia bom', '', 'm');
-  else if (D.sv) { const t = $('fala').value.trim(), k = D.sv, a = k.slice(1); if (!t) return; $('dlg').close(); if (k === 'g') { const r = ler(t); return guarda(r.d ? t : t + ' hoje'); } if (k === 'm') por('mem', '', { t, d: M_.qual() === M_.agora() ? key() : M_.qual() + '-28' }); else if (k[0] === 's') por('alvo', a, { t, ok: '' }); else por('ano', '', { t, a }); draw(); }
+  else if (D.sv) { const t = $('fala').value.trim(), k = D.sv, a = k.slice(1); if (!t) return; $('dlg').close(); if (k[0] === 'g' && a) return guarda(FO.comDia(t, a)); if (k === 'g') { const r = ler(t); return guarda(r.d ? t : t + ' hoje'); } if (k === 'm') por('mem', '', { t, d: M_.qual() === M_.agora() ? key() : M_.qual() + '-28' }); else if (k[0] === 's') por('alvo', a, { t, ok: '' }); else por('ano', '', { t, a }); draw(); }
   else if (D.mv) abre(E().cab[D.mv].t, `<div class="esc">${[...Object.keys(AR), 'dia'].map(a => `<button class="tj" data-vai="${a}" data-i="${D.mv}">${a === 'dia' ? 'Um dia' : AR[a]}</button>`).join('')}</div><div class="li"><button class="lk" data-tira="cab" data-i="${D.mv}">Apagar</button>${SAI}</div>`);
   else if (D.vai) { por('cab', D.i, { a: D.vai }); fim(); }
   else if (D.tira) { tirar(D.tira, D.i); fim(); }
@@ -153,14 +156,17 @@ N.aoSincronizar(() => { if (!N.conta()) return tranca(); if (!N.semNuvem()) F_.h
 // O teclado do celular empurra a janela para cima, em vez de cobrir o campo.
 const vv = window.visualViewport; if (vv) { const t = () => $('dlg').style.setProperty('--teclado', Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) + 'px'); vv.addEventListener('resize', t); vv.addEventListener('scroll', t); }
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => N.conta() && mapa(), 120); });
-if (N.conta()) { ir('hoje'); N.sincronizar(); } else ir('entrar');
+// O resumo do mês que passou espera ela fechar o aviso de hoje.
+$('dlg').addEventListener('close', () => { if (FO.mostrou() && N.conta() && !N.semNuvem()) setTimeout(() => M_.virada(), 300); });
+document.addEventListener('visibilitychange', () => { if (FO.voltou() && N.conta() && tela !== 'entrar') draw(); });
+if (N.conta()) { if (!FO.jaViu()) FO.entrou(); ir('hoje'); N.sincronizar(); } else ir('entrar');
 // Quando sai uma versão nova, o painel se atualiza sozinho, sem interromper o que ela está escrevendo.
 const VER = +new URL(import.meta.url).searchParams.get('v') || 0; let olhou = 0;
 async function novidade() {
   if (document.hidden || !navigator.onLine || Date.now() - olhou < 60000) return; olhou = Date.now();
   try {
     const r = await fetch('./?t=' + olhou, { cache: 'no-store' }), v = r.ok && +(await r.text()).match(/app\.js\?v=(\d+)/)?.[1]; if (!v || v <= VER || sessionStorage.getItem('painel.nova') === String(v)) return;
-    const ocupada = () => $('dlg').open || [...document.querySelectorAll('input:not([type=file]),textarea')].some(i => i.offsetParent && i.value), vai = () => { if (ocupada()) return setTimeout(vai, 3000); sessionStorage.setItem('painel.nova', v); location.replace('./?n=' + v); }; vai();
+    const ocupada = () => $('dlg').open || [...document.querySelectorAll('input:not([type=file]),textarea')].some(i => i.offsetParent && i.value), vai = () => { if (ocupada()) return setTimeout(vai, 3000); sessionStorage.setItem('painel.nova', v); FO.guardaVisto(); location.replace('./?n=' + v); }; vai();
   } catch {}
 }
 if (new URLSearchParams(location.search).has('n')) history.replaceState(null, '', './');

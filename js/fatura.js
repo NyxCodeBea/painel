@@ -1,6 +1,6 @@
 // Transforma as linhas lidas de um print de fatura em compras. Não grava nada: ela confere antes.
-import { mais } from './datas.js?v=25';
-import * as F from './fin.js?v=25';
+import { mais } from './datas.js?v=26';
+import * as F from './fin.js?v=26';
 const ME = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], pad = n => String(n).padStart(2, '0');
 const DT = /^\W{0,3}(?:(?:dom|seg|ter|qua|qui|sex|s[áa]b)[a-zç-]*[.,]?\s+)?(\d{1,2})\s*(?:de\s+|[\/. -]\s*)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?(?:\s*(?:de|\/|,)?\s*(20\d{2}))?(?![a-zà-ú])/i, DN = /^\W{0,3}(\d{1,2})\/(\d{1,2})(?:\/(20\d{2}|\d{2}))?(?!\d)/;
 const VL = /([-+−–]\s*)?(?:R\s?[$S5]?\s*)?([-+−–]\s*)?(\d{1,3}(?:\.\s?\d{3})+|\d+)\s?,\s?(\d{2})(?!\d)/g;

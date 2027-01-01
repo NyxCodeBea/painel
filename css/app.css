@@ -152,3 +152,9 @@ dialog{inset:0;margin:auto;width:480px;height:max-content;max-height:calc(100dvh
 .pl{width:100%;margin:16px 0 8px}.pla{height:152px;margin-top:16px}#alvos .sq{margin-top:8px}
 .ppt{font:400 var(--t)/32px var(--serif);letter-spacing:-.02em;margin:32px 0 8px;white-space:normal}
 .esc+p{margin-top:8px}
+/* folhinha do mês */
+.fm{margin:0 -12px}.fm .mm{width:100%;text-align:center;font:400 var(--t)/48px Mao,cursive;color:var(--rosaf);white-space:nowrap}.fm button:disabled{opacity:.2}
+.fx{display:grid;grid-template-columns:repeat(7,1fr);margin:0 -8px;text-align:center}.fx b{font-weight:400;font-size:var(--p);line-height:32px;color:var(--cinza)}.fx button{display:grid;justify-items:center;align-content:start;gap:4px;height:64px;padding-top:4px;text-align:center}.fx span{width:32px;height:32px;line-height:32px;border-radius:50%}.fx .h span{background:var(--tinta);color:#fff;font-weight:600}
+.fx em{display:flex;align-items:center;justify-content:center;gap:2px;height:16px;font-size:var(--p);line-height:16px;color:var(--rosaf)}.fx .ic{width:16px;height:16px;stroke-width:1.8}.fx .pa span{color:var(--cinza)}.fx .pa em{opacity:.5}
+#fdl .ic{color:var(--rosaf)}
+.fx em{height:20px}.fx .ic:only-child{width:20px;height:20px;stroke-width:1.6}

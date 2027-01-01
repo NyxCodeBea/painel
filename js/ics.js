@@ -1,5 +1,5 @@
 // Entende o arquivo de calendário e devolve só os dias que interessam. Não busca nem grava nada.
-import { key, mais, wd } from './datas.js?v=25';
+import { key, mais, wd } from './datas.js?v=26';
 const p2 = n => String(n).padStart(2, '0');
 const limpa = s => s.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').replace(/\s+/g, ' ').trim();
 // Hora escrita em outro fuso vira a hora do aparelho.
@@ -25,5 +25,5 @@ export function entende(txt, de = key(), ate = mais(7)) {
   const troca = new Set(E.filter(x => x.rid).map(x => x.u + x.rid)), o = [];
   for (const x of E) { if (x.c) continue; const dura = x.f && !x.i.h ? Math.max(1, nDias(x.i.d, x.f.d)) : 1; // evento de vários dias aparece em cada dia
     for (const d of x.r && !x.rid ? repete(x.i.d, x.r, ate) : [x.i.d]) { if (x.r && !x.rid && (x.ex.includes(d) || troca.has(x.u + d))) continue; for (let n = 0; n < Math.min(dura, 60); n++) { const k = mais(n, d); if (k >= de && k <= ate) o.push({ k, h: x.i.h, t: (x.t || 'Sem nome').slice(0, 120), l: (x.l || '').slice(0, 160) }); } } }
-  return o.sort((a, b) => a.k + (a.h || '00') < b.k + (b.h || '00') ? -1 : 1).slice(0, 200);
+  return o.sort((a, b) => a.k + (a.h || '00') < b.k + (b.h || '00') ? -1 : 1).slice(0, 1500);
 }

@@ -1,11 +1,11 @@
 // A frente da Grana: o que sobra, anotar, o que vence e as portas para o resto. As outras partes estão em financas.js.
-import { E, por, tirar } from './estado.js?v=25';
-import { key, mais, sem } from './datas.js?v=25';
-import { R, lerGasto, lerRecibo, valor, posso } from './dinheiro.js?v=25';
-import { lerImagem } from './recibo.js?v=25';
-import { ic } from './icones.js?v=25';
-import * as F from './fin.js?v=25';
-import * as N from './nuvem.js?v=25';
+import { E, por, tirar } from './estado.js?v=26';
+import { key, mais, sem } from './datas.js?v=26';
+import { R, lerGasto, lerRecibo, valor, posso } from './dinheiro.js?v=26';
+import { lerImagem } from './recibo.js?v=26';
+import { ic } from './icones.js?v=26';
+import * as F from './fin.js?v=26';
+import * as N from './nuvem.js?v=26';
 let U, f = null, anexo = '';
 const $ = i => document.getElementById(i), L = c => F.L(E(), c), H = key, esc = t => U.esc(t);
 let extDia = () => false; export const ligar = (u, dia) => { U = u; if (dia) extDia = dia; };
@@ -38,7 +38,8 @@ export const quanto = x => !x.ab ? R(x.v) : x.v ? 'perto de ' + R(x.v) : 'falta 
 export const linhaEv = e => `<div class="ln"><button data-g="ev" data-i="${esc(e.id)}">${esc(e.t)}<em>${e.at ? `<strong>Atrasado, era ${dt(e.d)}</strong>` : dt(e.d)}, ${e.sn > 0 && !e.ab ? '+ ' : ''}${quanto(e)}</em></button><button class="ck" data-g="ev" data-i="${esc(e.id)}" aria-pressed="false" aria-label="Confirmar ${esc(e.t)}">${U.CIR}</button></div>`;
 
 // O que vence nos próximos 7 dias entra na agenda da semana.
-export const vencem = () => F.pendentes(E(), mais(6), H()).filter(e => e.d >= mais(-5)).map(e => ({ id: e.id, k: e.d, t: e.t, x: (e.sn > 0 && !e.ab ? '+ ' : '') + quanto(e), h: '', fix: 1 }));
+export const aVencer = ate => F.pendentes(E(), ate, H()).map(e => ({ id: e.id, k: e.d, t: e.t, x: (e.sn > 0 && !e.ab ? '+ ' : '') + quanto(e), h: '', fix: 1 }));
+export const vencem = () => aVencer(mais(6)).filter(e => e.k >= mais(-5));
 export const gastou = (de, ate) => F.tot(F.linhas(E(), de, ate, H()), 'de', 'feito');
 export function resumoSemana() {
   const l = F.linhas(E(), sem(), H(), H()).filter(x => x.st === 'feito'), t = F.tot(l, 'de'); if (t <= 0) return '';
