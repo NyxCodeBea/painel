@@ -1,6 +1,6 @@
 // Estante: qual livro, a nota e o que ela aprendeu.
-import { E, por, lista } from './estado.js?v=31';
-import { key } from './datas.js?v=31';
+import { E, por, lista } from './estado.js?v=32';
+import { key } from './datas.js?v=32';
 let U, L = null; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i);
 export const EST = '<svg viewBox="0 0 24 24"><path d="M12 3l2.700 5.700 6.200.8-4.600 4.300 1.200 6.200L12 17l-5.500 3 1.200-6.200L3.100 9.500l6.200-.8z"/></svg>';

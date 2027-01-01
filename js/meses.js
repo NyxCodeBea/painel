@@ -1,14 +1,14 @@
 // O ano em revistas: cada mês tem capa, metas, fotos e lembranças próprias. Tudo é separado pela data,
 // então a virada do mês acontece sozinha e o mês que passou continua guardado.
-import { E, por, tirar, lista, um } from './estado.js?v=31';
-import { key } from './datas.js?v=31';
-import { R } from './dinheiro.js?v=31';
-import { gastou } from './grana.js?v=31';
-import * as N from './nuvem.js?v=31';
-import * as DS from './desejos.js?v=31';
-import { desenho } from './folhinha.js?v=31';
-import { arte } from './icones.js?v=31';
-import * as V from './livros.js?v=31';
+import { E, por, tirar, lista, um } from './estado.js?v=32';
+import { key } from './datas.js?v=32';
+import { R } from './dinheiro.js?v=32';
+import { gastou } from './grana.js?v=32';
+import * as N from './nuvem.js?v=32';
+import * as DS from './desejos.js?v=32';
+import { desenho } from './folhinha.js?v=32';
+import { arte } from './icones.js?v=32';
+import * as V from './livros.js?v=32';
 let U, aberto = '', vendo = ''; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), PAG = 100, FOTOS = 5;
 export const agora = () => key().slice(0, 7);
@@ -73,7 +73,7 @@ export function toque(D, b) {
   else if (a === 'rep') b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
   else if (a === 'guardameta') { const t = $('mt').value.trim(); if (!t) return; por('mm', '', { t, a: D.a, m: agora(), rep: +$('mrep').querySelector('[aria-pressed=true]').dataset.i }); fim(); }
   else if (a === 'feita') { const ok = { ...E().mm[D.i].ok }; ok[D.k] ? delete ok[D.k] : ok[D.k] = 1; por('mm', D.i, { ok }); U.draw(); }
-  else if (a === 'vermeta') { const x = E().mm[D.i]; U.abre(x.t, `<p>${x.rep ? 'Volta todo mês.' : `Meta de ${nome(x.m, 0)}.`}</p><div class="li"><button class="bt" data-sai>Fechar</button><button class="lk" data-m="param" data-i="${U.esc(D.i)}">${x.rep ? 'Parar de repetir' : 'Apagar'}</button></div>`); }
+  else if (a === 'vermeta') { const x = E().mm[D.i]; U.abre(x.t, `<p>${x.rep ? 'Volta todo mês.' : `Meta de ${nome(x.m, 0)}.`}</p><div class="li"><button class="bt" data-sai>Fechar</button><button class="lk" data-edita="mm" data-i="${U.esc(D.i)}">Editar</button><button class="lk" data-m="param" data-i="${U.esc(D.i)}">${x.rep ? 'Parar de repetir' : 'Apagar'}</button></div>`); }
   // Parar de repetir não apaga os meses que já passaram.
   else if (a === 'param') { const x = E().mm[D.i], h = agora(); if (x.rep && x.m < h) { const d = new Date(h + '-15T12:00'); d.setMonth(d.getMonth() - 1); por('mm', D.i, { ate: key(d).slice(0, 7) }); } else tirar('mm', D.i); fim(); }
   else if (a === 'pega') $('arqs').click();

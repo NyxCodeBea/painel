@@ -1,19 +1,19 @@
-import { E, por, tirar, lista, um } from './estado.js?v=31';
-import * as N from './nuvem.js?v=31';
-import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=31';
-import * as G from './grana.js?v=31';
-import * as V from './livros.js?v=31';
-import * as M_ from './meses.js?v=31';
-import * as X from './financas.js?v=31';
-import * as DS from './desejos.js?v=31';
-import * as RO from './roleta.js?v=31';
-import { arte } from './icones.js?v=31';
-import * as FO from './folhinha.js?v=31';
-import * as MS from './mensal.js?v=31';
-import * as CA from './calendario.js?v=31';
-import * as SM from './semana.js?v=31';
-import * as BN from './banco.js?v=31';
-import * as F_ from './fin.js?v=31';
+import { E, por, tirar, lista, um } from './estado.js?v=32';
+import * as N from './nuvem.js?v=32';
+import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=32';
+import * as G from './grana.js?v=32';
+import * as V from './livros.js?v=32';
+import * as M_ from './meses.js?v=32';
+import * as X from './financas.js?v=32';
+import * as DS from './desejos.js?v=32';
+import * as RO from './roleta.js?v=32';
+import { arte } from './icones.js?v=32';
+import * as FO from './folhinha.js?v=32';
+import * as MS from './mensal.js?v=32';
+import * as CA from './calendario.js?v=32';
+import * as SM from './semana.js?v=32';
+import * as BN from './banco.js?v=32';
+import * as F_ from './fin.js?v=32';
 const $ = i => document.getElementById(i), esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), C = s => s.replace(/^./, c => c.toUpperCase());
 const AR = { pro: 'Profissional', pes: 'Pessoal', esp: 'Espiritual', fin: 'Financeira' };
 const CIR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12.300 2.700 2.700L16 9.700"/></svg>';
@@ -97,6 +97,19 @@ const abre = (t, h) => { $('dt').textContent = t; $('dc').innerHTML = h; if (!$(
 const UI = { esc, abre, CIR, MAIS, SETA: '<svg class="seta" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>', ir: v => { if ($('dlg').open) $('dlg').close(); ir(v); }, draw: () => draw() }; G.ligar(UI, BN.lembrete); BN.ligar(UI); V.ligar(UI); M_.ligar(UI); DS.ligar(UI, M_); SM.ligar(UI, alvo, AR); CA.ligar(UI); MS.ligar(UI); FO.ligar(UI, AR); RO.ligar(UI); X.ligar(UI);
 const li = h => `<div class="li">${h}</div>`, SAI = '<button class="lk" data-sai>Fechar</button>';
 const pede = (t, v, k, p = '') => { abre(t, `<textarea id="fala" aria-label="${esc(t)}" placeholder="${esc(p)}">${esc(v)}</textarea><div class="li"><button class="bt" data-sv="${k}">Guardar</button>${SAI}</div>`); $('fala').focus(); };
+// Corrigir o texto de qualquer coisa que ela escreveu. Nas metas, dá para trocar a área também.
+let corr = null;
+function edita(c, i) {
+  const x = E()[c][i]; if (!x || x.del) return; corr = { c, i };
+  abre('Editar', `<textarea id="fala" aria-label="Editar">${esc(x.t)}</textarea>${c === 'ano' || c === 'mm' ? `<div class="esc" id="ear">${Object.keys(AR).map(a => `<button class="tj" data-ar="${a}" aria-pressed="${a === x.a}">${AR[a]}</button>`).join('')}</div>` : ''}<p class="er" id="eer" role="alert"></p>${li(`<button class="bt" data-corrige>Guardar</button>${SAI}`)}`); $('fala').focus(); $('fala').setSelectionRange(x.t.length, x.t.length);
+}
+// O alvo da semana e o desejo que nasceram dessa meta levam o texto novo junto.
+function corrige() {
+  const t = $('fala').value.trim(), { c, i } = corr, x = E()[c][i], a = $('ear')?.querySelector('[aria-pressed=true]')?.dataset.ar; if (!t) { $('eer').textContent = 'Escreva o texto.'; return; }
+  if (c === 'ano') { const v = E().alvo[x.a]; if (v && !v.del && v.t === x.t) por('alvo', x.a, { t }); }
+  if (c === 'mm') for (const d of lista('des')) if (d.t === x.t && d.id.startsWith(x.m)) por('des', d.id, { t });
+  por(c, i, { t, ...(a ? { a } : {}) }); if (a) area = a; $('dlg').close(); draw();
+}
 const dizDia = e => e.rep ? (e.rep.length === 7 ? 'Todo dia' : 'Toda semana: ' + e.rep.map(i => LD[i]).join(', ')) : C(quando(e.d));
 function guarda(t) {
   if (G.ehGasto(t)) return G.anota(t);
@@ -148,15 +161,18 @@ document.addEventListener('click', async ev => {
   else if (D.nmes) M_.novaMeta(D.nmes);
   else if ('add' in D) pede('Anotar compromisso', '', 'g', 'Dentista quinta às 15h');
   else if (D.alvo) pede('Alvo da semana', alvo(D.alvo)?.t || '', 's' + D.alvo);
+  else if (D.edita) edita(D.edita, D.i);
+  else if (D.ar) b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  else if ('corrige' in D) corrige();
   else if (D.ano) pede('Meta do ano', '', 'a' + D.ano);
-  else if (D.meta) { const m = E().ano[D.meta]; abre(m.t, `<p>${AR[m.a]}, até dezembro.</p>${li(`<button class="bt" data-semana="${D.meta}">Virar alvo da semana</button><button class="lk" data-tira="ano" data-i="${D.meta}">Apagar a meta</button>`)}`); }
+  else if (D.meta) { const m = E().ano[D.meta]; abre(m.t, `<p>${AR[m.a]}, até dezembro.</p>${li(`<button class="bt" data-semana="${D.meta}">Virar alvo da semana</button><button class="lk" data-edita="ano" data-i="${D.meta}">Editar</button><button class="lk" data-tira="ano" data-i="${D.meta}">Apagar a meta</button>`)}`); }
   else if (D.semana) { const m = E().ano[D.semana]; por('alvo', m.a, { t: m.t, ok: '' }); fim(); }
-  else if (D.mem) abre(E().mem[D.mem].t, li(`<button class="bt" data-sai>Fechar</button><button class="lk" data-tira="mem" data-i="${D.mem}">Apagar</button>`));
+  else if (D.mem) abre(E().mem[D.mem].t, li(`<button class="bt" data-sai>Fechar</button><button class="lk" data-edita="mem" data-i="${D.mem}">Editar</button><button class="lk" data-tira="mem" data-i="${D.mem}">Apagar</button>`));
   else if (D.ev && /^fechar a semana$/i.test(E().ev[D.ev].t)) SM.toque({ w: 'fechar' });
-  else if (D.ev) { const e = E().ev[D.ev]; abre(e.t, `<p>${dizDia(e)}${e.h ? ', às ' + esc(e.h) : ''}</p>${e.rep ? '' : MS.comChips(D.ev)}${li(`<button class="bt" data-sai>Fechar</button>${e.rep ? '' : `<button class="lk" data-j="dia" data-i="${D.ev}">Mudar o dia</button>`}<button class="lk" data-tira="ev" data-i="${D.ev}">${e.rep ? 'Parar de repetir' : 'Apagar'}</button>`)}`); }
+  else if (D.ev) { const e = E().ev[D.ev]; abre(e.t, `<p>${dizDia(e)}${e.h ? ', às ' + esc(e.h) : ''}</p>${e.rep ? '' : MS.comChips(D.ev)}${li(`<button class="bt" data-sai>Fechar</button><button class="lk" data-edita="ev" data-i="${D.ev}">Editar</button>${e.rep ? '' : `<button class="lk" data-j="dia" data-i="${D.ev}">Mudar o dia</button>`}<button class="lk" data-tira="ev" data-i="${D.ev}">${e.rep ? 'Parar de repetir' : 'Apagar'}</button>`)}`); }
   else if (b.id === 'bom') pede('Um dia bom', '', 'm');
   else if (D.sv) { const t = $('fala').value.trim(), k = D.sv, a = k.slice(1); if (!t) return; $('dlg').close(); if (k[0] === 'g' && a) return guarda(FO.comDia(t, a)); if (k === 'g') { const r = ler(t); return guarda(r.d ? t : t + ' hoje'); } if (k === 'm') por('mem', '', { t, d: M_.qual() === M_.agora() ? key() : M_.qual() + '-28' }); else if (k[0] === 's') por('alvo', a, { t, ok: '' }); else por('ano', '', { t, a }); draw(); }
-  else if (D.mv) abre(E().cab[D.mv].t, `<div class="esc">${[...Object.keys(AR), 'dia'].map(a => `<button class="tj" data-vai="${a}" data-i="${D.mv}">${a === 'dia' ? 'Um dia' : AR[a]}</button>`).join('')}</div><div class="li"><button class="lk" data-tira="cab" data-i="${D.mv}">Apagar</button>${SAI}</div>`);
+  else if (D.mv) abre(E().cab[D.mv].t, `<div class="esc">${[...Object.keys(AR), 'dia'].map(a => `<button class="tj" data-vai="${a}" data-i="${D.mv}">${a === 'dia' ? 'Um dia' : AR[a]}</button>`).join('')}</div><div class="li"><button class="lk" data-edita="cab" data-i="${D.mv}">Editar</button><button class="lk" data-tira="cab" data-i="${D.mv}">Apagar</button>${SAI}</div>`);
   else if (D.vai) { por('cab', D.i, { a: D.vai }); fim(); }
   else if (D.tira) { tirar(D.tira, D.i); fim(); }
   else if (D.foto) { qualFoto = D.foto === 'capa' ? 'capa-' + M_.qual() : D.foto; $('arq').click(); }
