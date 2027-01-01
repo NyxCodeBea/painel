@@ -1,12 +1,12 @@
 // O ano em revistas: cada mês tem capa, metas, fotos e lembranças próprias. Tudo é separado pela data,
 // então a virada do mês acontece sozinha e o mês que passou continua guardado.
-import { E, por, tirar, lista, um } from './estado.js?v=20';
-import { key } from './datas.js?v=20';
-import { R } from './dinheiro.js?v=20';
-import { gastou } from './grana.js?v=20';
-import * as N from './nuvem.js?v=20';
-import * as DS from './desejos.js?v=20';
-import * as V from './livros.js?v=20';
+import { E, por, tirar, lista, um } from './estado.js?v=21';
+import { key } from './datas.js?v=21';
+import { R } from './dinheiro.js?v=21';
+import { gastou } from './grana.js?v=21';
+import * as N from './nuvem.js?v=21';
+import * as DS from './desejos.js?v=21';
+import * as V from './livros.js?v=21';
 let U, aberto = '', vendo = ''; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), PAG = 100, FOTOS = 5;
 export const agora = () => key().slice(0, 7);
@@ -25,12 +25,18 @@ const linha = (x, m) => `<div class="ln ${x.ok?.[m] ? 'ok' : ''}"><button data-m
 // Metas do mês em uma área. Leitura e fotos se contam sozinhas.
 export const htmlMetas = (m, area) => (!area || area === 'pes' ? auto('Ler um livro ou 100 páginas', leitura(m), m === agora() ? 'data-m="ler"' : 'disabled') + auto('Guardar 5 fotos de momentos bons', momentos(m), area ? `data-m="abre" data-k="${m}"` : 'data-m="pega"') : '') + metas(m).filter(x => !area || x.a === area).map(x => linha(x, m)).join('');
 
+// O alto do Mural: as cinco fotos do mês, com lugar marcado para as que faltam.
+let busca = 0;
+function quadro(h) {
+  const F = N.fotosDe(h), n = F.length, n_ = nome(h, 0); $('vb').innerHTML = `<section class="se qdr"><h3>5 fotos de ${n_}</h3><p class="no">${!n ? 'Os momentos bons deste mês.' : n < FOTOS ? `${n === 1 ? 'Uma guardada' : n + ' guardadas'}, ${FOTOS - n === 1 ? 'falta 1' : 'faltam ' + (FOTOS - n)}` : n === FOTOS ? 'As cinco estão aqui.' : `${n} guardadas`}</p><div class="vqd">${Array.from({ length: FOTOS }, (_, i) => F[i] ? `<button class="vdq im" data-m="ver" data-i="${U.esc(F[i])}" aria-label="Abrir a foto ${i + 1}">${N.foto(F[i]) ? `<img src="${N.foto(F[i])}" alt="">` : ''}</button>` : `<button class="vdq vz_" data-m="pega" aria-label="Colocar a foto ${i + 1}">${i === n ? U.MAIS : ''}<span>${i + 1}</span></button>`).join('')}</div>${n >= FOTOS ? `<button class="lk" data-m="abre" data-k="${h}">${n > FOTOS ? 'Ver todas e colocar mais' : 'Colocar mais'}</button>` : ''}</section>`;
+  if (Date.now() > busca && $('app').dataset.t === 'mural' && F.slice(0, FOTOS).some(f => !N.foto(f))) { busca = Date.now() + 15000; N.carregarMes(h).then(() => quadro(h)); }
+}
 export function desenha() {
   const { esc, MAIS } = U, h = agora(), ano = h.slice(0, 4), T = Array.from({ length: 12 }, (_, i) => `${ano}-${String(i + 1).padStart(2, '0')}`), marca = esc(um('nome', ano));
   $('ano_').textContent = ano;
   $('revs').innerHTML = [h, ...T.filter(m => m !== h)].map(m => { const c = capa(m), f = m > h; return `<button class="rv ${m === h ? 'gd' : ''} ${f ? 'fu' : ''}" data-m="abre" data-k="${m}" ${f ? 'disabled' : ''} aria-label="${nome(m)}${f ? ', em breve' : ''}">${c && !f ? `<img src="${c}" alt="">` : `<b>${marca}</b><span>${nome(m)}</span>${f ? '<em>Em breve</em>' : ''}`}</button>`; }).join('');
-  const q = aberto || h; $('vb').innerHTML = DS.html(h); DS.fotos(q, () => desenha()); if (q !== h) DS.fotos(h, () => desenha());
-  if (!aberto) return; $('vbm').innerHTML = DS.html(aberto);
+  quadro(h);
+  if (!aberto) return;
   const m = aberto, c = capa(m), F = N.fotosDe(m), n = nome(m, 0), L = livros(m), g = gastou(m + '-01', m + '-31');
   $('mcapa').innerHTML = c ? `<img src="${c}" alt="Capa de ${n}">` : `<div class="sc"><h2>${nome(m)}</h2><button class="bt" data-foto="capa">Colocar a capa</button></div>`;
   document.querySelector('#mes .tc').hidden = !c;   $('mmetas').innerHTML = htmlMetas(m); $('tmetas').textContent = `Metas de ${n}`;

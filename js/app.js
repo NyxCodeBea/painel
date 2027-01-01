@@ -1,13 +1,13 @@
-import { E, por, tirar, lista, um } from './estado.js?v=20';
-import * as N from './nuvem.js?v=20';
-import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=20';
-import * as G from './grana.js?v=20';
-import * as V from './livros.js?v=20';
-import * as M_ from './meses.js?v=20';
-import * as X from './financas.js?v=20';
-import * as DS from './desejos.js?v=20';
-import * as BN from './banco.js?v=20';
-import * as F_ from './fin.js?v=20';
+import { E, por, tirar, lista, um } from './estado.js?v=21';
+import * as N from './nuvem.js?v=21';
+import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=21';
+import * as G from './grana.js?v=21';
+import * as V from './livros.js?v=21';
+import * as M_ from './meses.js?v=21';
+import * as X from './financas.js?v=21';
+import * as DS from './desejos.js?v=21';
+import * as BN from './banco.js?v=21';
+import * as F_ from './fin.js?v=21';
 const $ = i => document.getElementById(i), esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), C = s => s.replace(/^./, c => c.toUpperCase());
 const AR = { pro: 'Profissional', pes: 'Pessoal', esp: 'Espiritual', fin: 'Financeira' };
 const CIR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12.300 2.700 2.700L16 9.700"/></svg>';
@@ -104,7 +104,6 @@ async function reduzir(f, max = 1200, q = .88) { // deixa a foto leve e mantém 
   let d = c.toDataURL('image/webp', q); if (!d.startsWith('data:image/webp')) d = c.toDataURL(f.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', Math.min(q, .86)); return d;
 }
 $('arq').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; abre('Guardando', '<p>Só um instante.</p>'); try { await N.guardarFoto(qualFoto, await reduzir(f)); $('dlg').close(); draw(); } catch { abre('Não deu certo', `<p>A foto não foi guardada. Confira a internet e tente de novo.</p>${li(SAI)}`); } };
-$('arqd').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) DS.foto(f, reduzir); };
 $('arqs').onchange = e => { const F = [...e.target.files]; e.target.value = ''; if (F.length) M_.receber(F, reduzir); };
 $('fe').onsubmit = async e => { e.preventDefault(); $('erro').textContent = ''; $('bte').disabled = true; $('bte').textContent = 'Entrando...'; try { await N.entrar($('email').value, $('senha').value); $('senha').value = ''; $('email').value = ''; ir('hoje'); } catch (x) { $('erro').textContent = x.message; } $('bte').disabled = false; $('bte').textContent = 'Entrar'; };
 $('esq').onclick = async () => { if (!$('email').value.includes('@')) { $('erro').textContent = 'Escreva o seu e-mail primeiro.'; return; } try { await N.esqueci($('email').value); $('erro').textContent = 'Se essa conta existir, o link chega no e-mail.'; } catch { $('erro').textContent = 'Sem internet agora. Tente de novo.'; } };
@@ -154,3 +153,14 @@ N.aoSincronizar(() => { if (!N.conta()) return tranca(); if (!N.semNuvem()) F_.h
 const vv = window.visualViewport; if (vv) { const t = () => $('dlg').style.setProperty('--teclado', Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) + 'px'); vv.addEventListener('resize', t); vv.addEventListener('scroll', t); }
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => N.conta() && mapa(), 120); });
 if (N.conta()) { ir('hoje'); N.sincronizar(); } else ir('entrar');
+// Quando sai uma versão nova, o painel se atualiza sozinho, sem interromper o que ela está escrevendo.
+const VER = +new URL(import.meta.url).searchParams.get('v') || 0; let olhou = 0;
+async function novidade() {
+  if (document.hidden || !navigator.onLine || Date.now() - olhou < 60000) return; olhou = Date.now();
+  try {
+    const r = await fetch('./?t=' + olhou, { cache: 'no-store' }), v = r.ok && +(await r.text()).match(/app\.js\?v=(\d+)/)?.[1]; if (!v || v <= VER || sessionStorage.getItem('painel.nova') === String(v)) return;
+    const ocupada = () => $('dlg').open || [...document.querySelectorAll('input:not([type=file]),textarea')].some(i => i.offsetParent && i.value), vai = () => { if (ocupada()) return setTimeout(vai, 3000); sessionStorage.setItem('painel.nova', v); location.replace('./?n=' + v); }; vai();
+  } catch {}
+}
+if (new URLSearchParams(location.search).has('n')) history.replaceState(null, '', './');
+novidade(); document.addEventListener('visibilitychange', novidade); setInterval(novidade, 300000);
