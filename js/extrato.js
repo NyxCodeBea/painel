@@ -1,7 +1,7 @@
 // Lê o extrato do banco em CSV e compara com o que já está anotado. Não grava nada: ela confere antes.
-import { key, mais } from './datas.js?v=29';
-import * as F from './fin.js?v=29';
-import { parecido } from './fatura.js?v=29';
+import { key, mais } from './datas.js?v=30';
+import * as F from './fin.js?v=30';
+import { parecido } from './fatura.js?v=30';
 const pad = n => String(n).padStart(2, '0'), cru = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 // ---------- abrir o arquivo ----------
 // Banco costuma gravar em dois jeitos de acento. Devolve '' quando é PDF ou Excel.

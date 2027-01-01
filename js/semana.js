@@ -1,10 +1,11 @@
 // A semana dela: o que quer resolver, dito de uma vez, e o fechamento no fim de semana.
-import { E, por, tirar, lista, um } from './estado.js?v=29';
-import { key, mais, sem, wd, ler, LD } from './datas.js?v=29';
-import * as G from './grana.js?v=29';
-import { desenho } from './folhinha.js?v=29';
-import { arte } from './icones.js?v=29';
-import * as DS from './desejos.js?v=29';
+import { E, por, tirar, lista, um } from './estado.js?v=30';
+import { key, mais, sem, wd, ler, LD } from './datas.js?v=30';
+import * as G from './grana.js?v=30';
+import { desenho } from './folhinha.js?v=30';
+import { arte } from './icones.js?v=30';
+import { vaso } from './vaso.js?v=30';
+import * as DS from './desejos.js?v=30';
 let U, alvo, AR, ed = null, fechando = false, dito = '', quando = '', passos = {}; export const ligar = (u, a, ar) => { U = u; alvo = a; AR = ar; };
 const $ = i => document.getElementById(i), C = s => s.replace(/^./, c => c.toUpperCase());
 const fds = () => [0, 6].includes(wd(key())), prox = () => mais(7, sem()), fechou = () => um('fechou', '') === sem();
@@ -16,10 +17,18 @@ const FLOR = '<svg viewBox="0 0 24 24"><use href="#flr"/></svg>';
 const bilhete = x => `<div class="tk ${x.ok ? 'ok' : ''}"><button class="tka" ${x.at}>${arte(desenho({ t: x.t, a: x.a }))}<span class="tx">${U.esc(x.t)}</span>${x.e ? `<em>${U.esc(x.e)}</em>` : ''}</button><button class="ck tkf" ${x.mk} aria-pressed="${!!x.ok}" aria-label="Marcar ${U.esc(x.t)}">${FLOR}</button></div>`;
 const linha = x => `<div class="ln ${x.ok ? 'ok' : ''}"><button data-w="ver" data-i="${U.esc(x.id)}"><span class="tx">${U.esc(x.t)}</span>${x.de && desejo(x.de) ? `<em>${U.esc(desejo(x.de))}</em>` : ''}</button>${ck(`data-w="ok" data-i="${U.esc(x.id)}"`, x.ok, x.t)}</div>`;
 const alvos = () => Object.keys(AR).filter(a => alvo(a));
+// Ao lado do título. Se ela marcar lá embaixo, onde o vaso não aparece, ele sobe um instante para ela ver a flor nascer.
+let antes = null, some = 0;
+function floresce(n, t) {
+  const nasceu = antes != null && n > antes; antes = n; $('vaso').hidden = $('vasot').hidden = !t; if (!t) { $('vaso').innerHTML = $('vasot').textContent = ''; return; }
+  $('vaso').innerHTML = vaso(n, nasceu); $('vaso').setAttribute('aria-label', `${n} de ${t} feitas`); $('vasot').textContent = n === t ? 'tudo floresceu' : n ? `${n} de ${t} em flor` : `${t} para florescer`;
+  if (!nasceu) return; const r = $('vaso').getBoundingClientRect(); if (r.bottom > 80 && r.top < innerHeight - 120) return;
+  $('vasof').innerHTML = vaso(n, true); $('vasof').hidden = false; clearTimeout(some); some = setTimeout(() => { $('vasof').hidden = true; $('vasof').innerHTML = ''; }, 2600);
+}
 function quadro(A, T, D) {
   const L = [...A.map(a => { const x = alvo(a); return { t: x.t, a, ok: x.ok, e: AR[a], at: `data-alvo="${a}"`, mk: `data-sok="${a}"` }; }), ...T.map(x => ({ t: x.t, ok: x.ok, e: x.de ? desejo(x.de) : '', at: `data-w="ver" data-i="${U.esc(x.id)}"`, mk: `data-w="ok" data-i="${U.esc(x.id)}"` }))].sort((a, b) => !!a.ok - !!b.ok), n = L.filter(x => x.ok).length;
-  if (!L.length) return D.length ? '<button class="lk" data-w="plano">Mais alguma coisa</button>' : '';
-  return `<div class="gui" role="img" aria-label="${n} de ${L.length} feitas">${L.map((_, i) => `<svg class="${i < n ? 'f' : ''}" viewBox="0 0 24 24"><use href="#flr"/></svg>`).join('')}</div><p class="gut">${n === L.length ? 'semana completa' : n ? `${n} de ${L.length} já foi`.replace(/^(\d+)(.*) já foi$/, (_, a, b) => a + b + (a === '1' ? ' já foi' : ' já foram')) : L.length === 1 ? 'uma coisa para florescer' : `${L.length} coisas para florescer`}</p><div class="tks">${L.map(bilhete).join('')}<button class="tk tkn" data-w="plano">${U.MAIS}<span>Mais alguma coisa</span></button></div>`;
+  floresce(n, L.length); if (!L.length) return D.length ? '<button class="lk" data-w="plano">Mais alguma coisa</button>' : '';
+  return `<div class="tks">${L.map(bilhete).join('')}<button class="tk tkn" data-w="plano">${U.MAIS}<span>Mais alguma coisa</span></button></div>`;
 }
 export function desenha() {
   const T = desta(), A = alvos(), D = depois(), bt = (t, w) => `<button class="bt pl" data-w="${w}">${t}</button>`;

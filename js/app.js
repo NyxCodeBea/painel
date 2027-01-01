@@ -1,19 +1,19 @@
-import { E, por, tirar, lista, um } from './estado.js?v=29';
-import * as N from './nuvem.js?v=29';
-import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=29';
-import * as G from './grana.js?v=29';
-import * as V from './livros.js?v=29';
-import * as M_ from './meses.js?v=29';
-import * as X from './financas.js?v=29';
-import * as DS from './desejos.js?v=29';
-import * as RO from './roleta.js?v=29';
-import { arte } from './icones.js?v=29';
-import * as FO from './folhinha.js?v=29';
-import * as MS from './mensal.js?v=29';
-import * as CA from './calendario.js?v=29';
-import * as SM from './semana.js?v=29';
-import * as BN from './banco.js?v=29';
-import * as F_ from './fin.js?v=29';
+import { E, por, tirar, lista, um } from './estado.js?v=30';
+import * as N from './nuvem.js?v=30';
+import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=30';
+import * as G from './grana.js?v=30';
+import * as V from './livros.js?v=30';
+import * as M_ from './meses.js?v=30';
+import * as X from './financas.js?v=30';
+import * as DS from './desejos.js?v=30';
+import * as RO from './roleta.js?v=30';
+import { arte } from './icones.js?v=30';
+import * as FO from './folhinha.js?v=30';
+import * as MS from './mensal.js?v=30';
+import * as CA from './calendario.js?v=30';
+import * as SM from './semana.js?v=30';
+import * as BN from './banco.js?v=30';
+import * as F_ from './fin.js?v=30';
 const $ = i => document.getElementById(i), esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), C = s => s.replace(/^./, c => c.toUpperCase());
 const AR = { pro: 'Profissional', pes: 'Pessoal', esp: 'Espiritual', fin: 'Financeira' };
 const CIR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12.300 2.700 2.700L16 9.700"/></svg>';
@@ -47,7 +47,7 @@ function desenhaTudo() {
   SM.desenha(); FO.desenha();
   const D = N.estudos(), s0 = sem();
   const dias = [0, 1, 2, 3, 4, 5, 6].map(i => mais(i, s0));
-  $('apps').innerHTML = `<div class="gr" aria-hidden="true"><span></span>${dias.map(d => `<b class="${d === h ? 'h' : ''}">${SD[wd(d)][0]}</b>`).join('')}</div>` + [['idiomas', 'Idiomas'], ['python', 'Python'], ['ia', 'IA'], ['seg', 'Segurança']].map(([k, t]) => { const n = dias.filter(d => D[k]?.includes(d)).length; return `<div class="gr" role="img" aria-label="${t}: ${n} ${n === 1 ? 'dia' : 'dias'} nesta semana"><span>${t}</span>${dias.map(d => D[k]?.includes(d) ? '<svg class="f" viewBox="0 0 24 24"><use href="#flr"/></svg>' : '<i></i>').join('')}</div>`; }).join('');
+  $('apps').innerHTML = [['idiomas', 'Idiomas', 'fala'], ['python', 'Python', 'codigo'], ['ia', 'IA', 'faisca'], ['seg', 'Segurança', 'escudo']].map(([k, t, d_]) => { const n = dias.filter(d => D[k]?.includes(d)).length; return `<div class="esd" role="img" aria-label="${t}: ${n} ${n === 1 ? 'dia' : 'dias'} nesta semana"><div>${arte(d_)}<p><b>${n}</b> ${n === 1 ? 'dia' : 'dias'}</p></div><h4>${t}</h4><div class="sed">${dias.map(d => `<i class="${D[k]?.includes(d) ? 'f' : ''}${d === h ? ' h' : ''}">${SD[wd(d)][0]}</i>`).join('')}</div></div>`; }).join('');
   $('pas').innerHTML = Object.keys(AR).map(a => `<button data-area="${a}" aria-pressed="${a === area}">${AR[a]}</button>`).join('');
   const x = alvo(area), M = lista('ano').filter(m => m.a === area);
   $('qd').innerHTML = `<section class="av ${x?.ok ? 'ok' : ''}"><p class="no">${x?.ok ? 'Feito nesta semana' : 'Nesta semana'}</p>${x ? `<button class="r tx" data-alvo="${area}">${esc(x.t)}</button><button class="fz" data-sok="${area}" aria-pressed="${!!x.ok}" aria-label="Marcar ${esc(x.t)}"><svg viewBox="0 0 24 24"><use href="#flr"/></svg></button>` : `<button class="r" data-alvo="${area}">Escolher um alvo</button><span class="fz">${MAIS}</span>`}</section><section class="se"><header><h3>Em ${M_.nome(M_.agora(), 0)}</h3><button class="mz" data-nmes="${area}" aria-label="Nova meta do mês">${MAIS}</button></header>${M_.htmlMetas(M_.agora(), area) || '<p class="vz">Um passo pequeno, só para este mês.</p>'}</section><section class="se"><header><h3>Até dezembro</h3><button class="mz" data-ano="${area}" aria-label="Nova meta">${MAIS}</button></header>${M.map(m => `<div class="ln ${m.ok ? 'ok' : ''}"><button data-meta="${esc(m.id)}"><span class="tx">${esc(m.t)}</span></button>${ck(`data-mok="${esc(m.id)}"`, m.ok, m.t)}</div>`).join('') || '<p class="vz">Essa parte é só sua. Conte quando quiser.</p>'}</section>`;
@@ -89,7 +89,7 @@ function mapa() {
 }
 function ir(v) { if (v !== 'mes') M_.fecha(); if (v !== 'fin') X.zera(); tela = v; $('app').dataset.t = v; document.querySelectorAll('.v').forEach(e => e.classList.toggle('on', e.id === v)); $('app').classList.toggle('on', v !== 'entrar'); document.querySelectorAll('#doca button').forEach(b => b.dataset.ir === ({ livros: 'mural', rest: 'mural', mes: 'mural', fin: 'grana' }[v] || v) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); scrollTo(0, 0); if (v !== 'entrar') draw(); }
 // Sem conta, a tela fica vazia: nada dela sobra escondido na página.
-function tranca() { ['revs', 'mcapa', 'mmetas', 'mfotos', 'mais_', 'tmetas', 'ano_', 'agenda', 'folhinha', 'alvos', 'apps', 'pas', 'qd', 'cols', 'mem', 'rs-mu', 'rs-to', 'rs-li', 'nl', 'nl2', 'lvs', 'livre', 'passo', 'vence', 'gastos', 'onde', 'organiza', 'fi', 'mapa', 'dc', 'nome', 'data', 'nuvem'].forEach(i => { $(i).textContent = ''; }); [...document.querySelectorAll('.eu')].forEach(i => { i.removeAttribute('src'); i.hidden = true; }); if ($('dlg').open) $('dlg').close(); ir('entrar'); }
+function tranca() { ['revs', 'mcapa', 'mmetas', 'mfotos', 'mais_', 'tmetas', 'ano_', 'agenda', 'folhinha', 'vaso', 'vasot', 'vasof', 'alvos', 'apps', 'pas', 'qd', 'cols', 'mem', 'rs-mu', 'rs-to', 'rs-li', 'nl', 'nl2', 'lvs', 'livre', 'passo', 'vence', 'gastos', 'onde', 'organiza', 'fi', 'mapa', 'dc', 'nome', 'data', 'nuvem'].forEach(i => { $(i).textContent = ''; }); [...document.querySelectorAll('.eu')].forEach(i => { i.removeAttribute('src'); i.hidden = true; }); if ($('dlg').open) $('dlg').close(); ir('entrar'); }
 
 const abre = (t, h) => { $('dt').textContent = t; $('dc').innerHTML = h; if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0; $('dt').focus({ preventScroll: true }); };
 const UI = { esc, abre, CIR, MAIS, SETA: '<svg class="seta" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>', ir: v => { if ($('dlg').open) $('dlg').close(); ir(v); }, draw: () => draw() }; G.ligar(UI, BN.lembrete); BN.ligar(UI); V.ligar(UI); M_.ligar(UI); DS.ligar(UI, M_); SM.ligar(UI, alvo, AR); CA.ligar(UI); MS.ligar(UI); FO.ligar(UI, AR); RO.ligar(UI); X.ligar(UI);
