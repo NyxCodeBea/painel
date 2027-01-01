@@ -1,6 +1,6 @@
 // Transforma as linhas lidas de um print de fatura em compras. Não grava nada: ela confere antes.
-import { mais } from './datas.js?v=15';
-import * as F from './fin.js?v=15';
+import { mais } from './datas.js?v=16';
+import * as F from './fin.js?v=16';
 const ME = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], pad = n => String(n).padStart(2, '0');
 const DT = /^\W{0,3}(?:(?:dom|seg|ter|qua|qui|sex|s[áa]b)[a-zç-]*[.,]?\s+)?(\d{1,2})\s*(?:de\s+|[\/. -]\s*)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?(?:\s*(?:de|\/|,)?\s*(20\d{2}))?(?![a-zà-ú])/i, DN = /^\W{0,3}(\d{1,2})\/(\d{1,2})(?:\/(20\d{2}|\d{2}))?(?!\d)/;
 const VL = /([-+−–]\s*)?(?:R\s?[$S5]?\s*)?([-+−–]\s*)?(\d{1,3}(?:\.\s?\d{3})+|\d+)\s?,\s?(\d{2})(?!\d)/g;
@@ -25,7 +25,7 @@ const ABAS = /^\W*(?:(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*
 const MESES = /(?:^|\s)(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?[\/ ]\s?(?:20)?\d{2}(?=\s|$)/gi; // dois meses na mesma linha são as abas, mesmo com uma borrada
 
 // O Inter escreve a categoria, o valor embaixo e só depois a loja.
-const CATB = { compras: '', pagamentos: '', outros: '', servicos: '', restaurante: 'ali|ali1', restaurantes: 'ali|ali1', alimentacao: 'ali|', supermercado: 'ali|ali0', supermercados: 'ali|ali0', mercado: 'ali|ali0', transporte: 'tra|', transportes: 'tra|', combustivel: 'tra|tra1', saude: 'sau|', drogaria: 'sau|sau0', farmacia: 'sau|sau0', farmacias: 'sau|sau0', lazer: 'laz|', entretenimento: 'laz|', viagem: 'laz|laz1', viagens: 'laz|laz1', educacao: 'edu|', vestuario: 'ves|', moradia: 'mor|', casa: 'mor|', construcao: 'mor|', telefonia: 'mor|mor4', beleza: 'bel|', pets: 'pet|', pet: 'pet|', assinaturas: 'ass|', doacoes: 'fe|fe1' };
+const CATB = { compras: '', pagamentos: '', outros: '', servicos: '', restaurante: 'ali|ali1', restaurantes: 'ali|ali1', alimentacao: 'ali|', supermercado: 'ali|ali0', supermercados: 'ali|ali0', mercado: 'ali|ali0', transporte: 'tra|', transportes: 'tra|', combustivel: 'tra|tra1', saude: 'sau|', drogaria: 'sau|sau0', farmacia: 'sau|sau0', farmacias: 'sau|sau0', lazer: 'laz|', entretenimento: 'laz|', viagem: 'laz|laz1', viagens: 'laz|laz1', educacao: 'edu|', vestuario: 'ves|', moradia: 'mor|', casa: 'mor|', construcao: 'mor|', telefonia: 'ass|ass4', beleza: 'bel|', pets: 'pet|', pet: 'pet|', assinaturas: 'ass|', doacoes: 'fe|fe1' };
 function lojaEmbaixo(P) {
   const V = P.map((p, i) => [p, i]).filter(([p]) => p.k === 'linha' && p.x && letras(p.t) < 3), T = P.filter(p => p.x && p.k === 'linha'); if (!V.length || V.length < T.length / 2) return false;
   const txt = p => p && ((p.k === 'linha' && !p.x && p.t) || p.k === 'pago'), cat = V.filter(([, i]) => txt(P[i - 1]) && P[i - 1].t && norma(P[i - 1].t) in CATB && txt(P[i + 1])).length;
