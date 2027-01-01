@@ -1,13 +1,13 @@
-import { E, por, tirar, lista, um } from './estado.js?v=18';
-import * as N from './nuvem.js?v=18';
-import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=18';
-import * as G from './grana.js?v=18';
-import * as V from './livros.js?v=18';
-import * as M_ from './meses.js?v=18';
-import * as X from './financas.js?v=18';
-import * as DS from './desejos.js?v=18';
-import * as BN from './banco.js?v=18';
-import * as F_ from './fin.js?v=18';
+import { E, por, tirar, lista, um } from './estado.js?v=19';
+import * as N from './nuvem.js?v=19';
+import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=19';
+import * as G from './grana.js?v=19';
+import * as V from './livros.js?v=19';
+import * as M_ from './meses.js?v=19';
+import * as X from './financas.js?v=19';
+import * as DS from './desejos.js?v=19';
+import * as BN from './banco.js?v=19';
+import * as F_ from './fin.js?v=19';
 const $ = i => document.getElementById(i), esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), C = s => s.replace(/^./, c => c.toUpperCase());
 const AR = { pro: 'Profissional', pes: 'Pessoal', esp: 'Espiritual', fin: 'Financeira' };
 const CIR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12.300 2.700 2.700L16 9.700"/></svg>';
@@ -53,11 +53,22 @@ function frente() {
   const nova = M.pop(), n = Math.min(4, M.length), i = M.length ? Math.floor(Date.parse(key() + 'T12:00Z') / 864e5) * n % M.length : 0;
   return [...Array.from({ length: n }, (_, k) => M[(i + k) % M.length]), nova].map(m => ({ ...m, at: 'meta' }));
 }
+// Os cinco desejos do mês, na mesma forma.
+function doMes() {
+  const m = M_.agora(), L = DS.doMes(m), v = [0, 1, 2, 3, 4].find(i => !L.some(x => x.i === i)), novo = t => ({ t, at: 'd', id: 'abre', x: ` data-k="${m}" data-i="${v}"`, mais: 1 });
+  return [...L.map(x => ({ t: x.t, ok: x.ok, at: 'd', id: 'abre', x: ` data-k="${m}" data-i="${x.i}"` })), ...(v == null ? [] : [novo(L.length ? 'Mais um desejo' : 'Escolher os meus 5 desejos')])];
+}
+// Na primeira vez que ela abre no dia, as metas do ano aparecem por 5 segundos. Depois fica o mês. Tocar na letra de mão troca.
+let modo = '', virou = 0, mudando = false; const VISTO = 'painel.ano', lerV = () => { try { return localStorage.getItem(VISTO); } catch { return ''; } }, viu = () => { clearTimeout(virou); virou = 0; try { localStorage.setItem(VISTO, key()); } catch {} };
+const troca = m => { modo = m; mudando = true; mapa(); mudando = false; };
+function espera() { virou = setTimeout(() => { if (document.hidden || tela !== 'hoje' || $('dlg').open) return espera(); viu(); troca('mes'); }, 5000); }
+function qualModo() { if (lerV() !== key()) { if (!virou) { modo = 'ano'; espera(); } } else if (!modo) modo = 'mes'; }
 // Ligadas a ela por linha tracejada.
 function mapa() {
   const B = $('mapa'); if (tela !== 'hoje' || !B.clientWidth) return;
-  const P = [['r', .04, .13, .30, 138], ['l', .035, .36, .53, 122], ['r', .035, .46, .61, 102], ['l', .035, .65, .82, 122], ['r', .035, .80, .70, 124]], T = encaixa(frente()), foto = N.foto('foto');
-  B.innerHTML = '<svg></svg>' + (foto ? '<img alt="">' : '<div class="ft"><p class="s">Falta você aqui</p><button class="bt" data-foto="foto">Colocar minha foto</button></div>') + T.map((c, i) => `<button class="pi" data-${c.at}="${esc(c.id)}" style="${P[i][0] === 'l' ? 'left' : 'right'}:${P[i][1] * 100}%;top:${P[i][2] * 100}%;max-width:${P[i][4] * (B.clientWidth > 420 ? 1.3 : B.clientWidth / 393)}px">${esc(c.t)}</button>`).join('');
+  const P = [['r', .04, .13, .30, 138], ['l', .035, .36, .53, 122], ['r', .035, .46, .61, 102], ['l', .035, .65, .82, 122], ['r', .035, .80, .70, 124]], T = encaixa((qualModo(), modo) === 'mes' ? doMes() : frente()), foto = N.foto('foto');
+  B.classList.toggle('tr', mudando); const mao = modo === 'mes' ? `desejos de ${M_.nome(M_.agora(), 0)}` : 'metas do ano';
+  B.innerHTML = `<svg></svg><button class="mao" data-vira aria-label="${C(mao)}. Trocar">${mao}</button>` + (foto ? '<img alt="">' : '<div class="ft"><p class="s">Falta você aqui</p><button class="bt" data-foto="foto">Colocar minha foto</button></div>') + T.map((c, i) => `<button class="pi ${c.ok ? 'ok' : ''} ${c.mais ? 'ma' : ''}" data-${c.at}="${esc(c.id)}"${c.x || ''} style="${P[i][0] === 'l' ? 'left' : 'right'}:${P[i][1] * 100}%;top:${P[i][2] * 100}%;max-width:${P[i][4] * (B.clientWidth > 420 ? 1.3 : B.clientWidth / 393)}px">${c.ok ? '<svg class="fl_" viewBox="0 0 24 24"><use href="#flr"/></svg>' : ''}<span>${esc(c.t)}</span></button>`).join('');
   if (!foto) return;
   const im = B.querySelector('img'), fios = () => {
     const W = B.clientWidth, H = B.clientHeight, iw = H * (im.naturalWidth / im.naturalHeight || .52), ix = W / 2 - iw * .53; let d = '';
@@ -116,6 +127,7 @@ document.addEventListener('click', async ev => {
   else if (D.area) { area = D.area; draw(); }
   else if (D.g) BN.toque(D) || G.toque(D, b) || X.toque(D, b);
   else if (D.b) V.toque(D, b);
+  else if ('vira' in D) { viu(); troca(modo === 'mes' ? 'ano' : 'mes'); }
   else if (D.d) DS.toque(D);
   else if (D.m) M_.toque(D, b);
   else if (D.nmes) M_.novaMeta(D.nmes);

@@ -2,6 +2,7 @@
    Letras: só 4 tamanhos (72 número, 28 título, 16 texto, 13 detalhe) e 3 pesos (400, 500, 600).
    Espaços: múltiplos de 8. Margem lateral de 24 em toda tela. Linhas de lista com 72. */
 @font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(../fonts/inter.woff2) format("woff2")}
+@font-face{font-family:Mao;font-display:swap;src:url(../fonts/mao.woff2) format("woff2")}
 @font-face{font-family:'Playfair Display';font-weight:400 900;font-display:swap;src:url(../fonts/playfair.woff2) format("woff2")}
 :root{color-scheme:light;--fundo:#F9F9F5;--tinta:#141313;--cinza:#686465;--pil:#F8EBEB;--pilb:#E8D0D2;--rosa:#F1A4AC;--rosaf:#A84355;--linha:#EBE3E0;--g:72px;--t:28px;--n:16px;--p:13px;--serif:'Playfair Display',Georgia,serif}
 *{box-sizing:border-box;min-width:0}
@@ -146,3 +147,5 @@ dialog{inset:0;margin:auto;width:480px;height:max-content;max-height:calc(100dvh
 .vdq.vz_{background:none;border:1px dashed var(--pilb);align-items:center;justify-content:center;color:var(--cinza)}.vdq.vz_ svg{position:relative;width:24px;height:24px;color:var(--tinta);margin-right:8px}.vdq .sl{position:absolute;top:8px;right:8px;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center}.sl svg{width:32px;height:32px;fill:var(--rosa)}.fst svg{width:72px;height:72px;fill:var(--rosa);margin:16px 0}.dpv{display:block;width:100%;height:200px;object-fit:cover;border-radius:16px;margin-top:16px}.anos{margin-top:56px;font:400 var(--t)/32px var(--serif);letter-spacing:-.02em;padding:8px 0}#dt_{margin-top:16px}
 @media(min-width:900px){.vqd{grid-template-columns:repeat(4,1fr)}.vdq:first-child{grid-column:span 2;grid-row:span 2}}
 .qdr h3{font-variant-numeric:lining-nums}.vdq span{font-variant-numeric:lining-nums}#dfo{display:flex;flex-wrap:wrap;column-gap:24px}
+#mapa .mao{position:absolute;z-index:1;right:24px;top:8px;min-height:40px;font:400 var(--t)/32px Mao,cursive;color:var(--rosaf);rotate:-4deg;white-space:nowrap}#mapa .pi span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#mapa .pi.ma{background:#fff;border-style:dashed}#mapa .pi.ok{background:#fff}#mapa .fl_{flex:none;fill:var(--rosa)}
+@media(prefers-reduced-motion:no-preference){#mapa.tr .pi,#mapa.tr .mao{animation:surge .5s both}#mapa.tr>svg{animation:surge .8s .3s both}#mapa.tr .pi:nth-of-type(3){animation-delay:.08s}#mapa.tr .pi:nth-of-type(4){animation-delay:.16s}#mapa.tr .pi:nth-of-type(5){animation-delay:.24s}#mapa.tr .pi:nth-of-type(6){animation-delay:.32s}@keyframes surge{from{opacity:0;transform:translateY(8px)}}}

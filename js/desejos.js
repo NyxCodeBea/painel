@@ -1,9 +1,10 @@
 // O quadro do mês: cinco desejos, cada um com uma frase e, se ela quiser, uma foto. Cada mês guarda o seu.
-import { E, por, tirar } from './estado.js?v=18';
-import * as N from './nuvem.js?v=18';
+import { E, por, tirar } from './estado.js?v=19';
+import * as N from './nuvem.js?v=19';
 let U, M, ed = null; export const ligar = (u, m) => { U = u; M = m; };
 const $ = i => document.getElementById(i), N5 = [0, 1, 2, 3, 4], um = (m, i) => { const x = E().des[`${m}-${i}`]; return x && !x.del ? x : null; };
 const FLOR = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#flr"/></svg>';
+export const doMes = m => N5.map(i => ({ ...um(m, i), i })).filter(x => x.t);
 export const feitos = m => N5.filter(i => um(m, i)?.ok).length, quantos = m => N5.filter(i => um(m, i)).length;
 const antes = m => { const d = new Date(m + '-15T12:00'); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 7); };
 export function html(m) {
