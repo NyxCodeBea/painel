@@ -1,14 +1,15 @@
-import { E, por, tirar, lista, um } from './estado.js?v=23';
-import * as N from './nuvem.js?v=23';
-import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=23';
-import * as G from './grana.js?v=23';
-import * as V from './livros.js?v=23';
-import * as M_ from './meses.js?v=23';
-import * as X from './financas.js?v=23';
-import * as DS from './desejos.js?v=23';
-import * as SM from './semana.js?v=23';
-import * as BN from './banco.js?v=23';
-import * as F_ from './fin.js?v=23';
+import { E, por, tirar, lista, um } from './estado.js?v=24';
+import * as N from './nuvem.js?v=24';
+import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=24';
+import * as G from './grana.js?v=24';
+import * as V from './livros.js?v=24';
+import * as M_ from './meses.js?v=24';
+import * as X from './financas.js?v=24';
+import * as DS from './desejos.js?v=24';
+import * as CA from './calendario.js?v=24';
+import * as SM from './semana.js?v=24';
+import * as BN from './banco.js?v=24';
+import * as F_ from './fin.js?v=24';
 const $ = i => document.getElementById(i), esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), C = s => s.replace(/^./, c => c.toUpperCase());
 const AR = { pro: 'Profissional', pes: 'Pessoal', esp: 'Espiritual', fin: 'Financeira' };
 const CIR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12.300 2.700 2.700L16 9.700"/></svg>';
@@ -24,7 +25,7 @@ function agenda() {
     if (e.rep) { for (let i = 0; i < 7; i++) { const k = mais(i); if (e.rep.includes(wd(k)) && k >= e.d) out.push({ ...e, k, ok: !!e.ok?.[k] }); } }
     else if (e.d >= h || (!e.ok?.[e.d] && e.d >= mais(-14))) out.push({ ...e, k: e.d, ok: !!e.ok?.[e.d] });
   }
-  out.push(...G.vencem());
+  out.push(...G.vencem(), ...CA.eventos());
   return out.sort((a, b) => (a.k + (a.h || '99')) < (b.k + (b.h || '99')) ? -1 : 1);
 }
 const alvo = a => { const x = E().alvo[a]; return !x || x.del || !x.t || (x.ok && x.ok !== sem()) ? null : x; };
@@ -32,7 +33,7 @@ const alvo = a => { const x = E().alvo[a]; return !x || x.del || !x.t || (x.ok &
 const draw = () => F_.numaVez(desenhaTudo);
 function desenhaTudo() {
   const h = key(); $('nome').textContent = um('nome', '2027'); $('data').textContent = `${C(LD[wd(h)])}, ${+h.slice(8)} ${new Date().toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}`;
-  $('agenda').innerHTML = agenda().map(e => `<div class="ln ${e.ok ? 'ok' : ''}"><div class="dq">${e.k === h ? 'Hoje' : e.k < h || e.k > mais(6) ? +e.k.slice(8) + '/' + +e.k.slice(5, 7) : SD[wd(e.k)]}${e.h ? `<em>${esc(e.h)}</em>` : ''}</div><button class="o" ${e.fix ? 'data-g="ev" data-i' : 'data-ev'}="${esc(e.id)}" data-k="${e.k}"><span class="tx">${esc(e.t)}</span><em>${esc(e.x || AR[e.a])}</em></button>${e.fix ? ck(`data-g="ev" data-i="${esc(e.id)}"`, 0, e.t) : ck(`data-ok="${esc(e.id)}" data-k="${e.k}"`, e.ok, e.t)}</div>`).join('') || '<p class="vz">Semana livre.</p>';
+  $('agenda').innerHTML = agenda().map(e => `<div class="ln ${e.ok ? 'ok' : ''}"><div class="dq">${e.k === h ? 'Hoje' : e.k < h || e.k > mais(6) ? +e.k.slice(8) + '/' + +e.k.slice(5, 7) : SD[wd(e.k)]}${e.h ? `<em>${esc(e.h)}</em>` : ''}</div><button class="o" ${e.cal ? 'data-c="ver" data-i' : e.fix ? 'data-g="ev" data-i' : 'data-ev'}="${esc(e.id)}" data-k="${e.k}"><span class="tx">${esc(e.t)}</span><em>${esc(e.x || AR[e.a])}</em></button>${e.cal ? '' : e.fix ? ck(`data-g="ev" data-i="${esc(e.id)}"`, 0, e.t) : ck(`data-ok="${esc(e.id)}" data-k="${e.k}"`, e.ok, e.t)}</div>`).join('') || '<p class="vz">Semana livre.</p>'; $('lcal').hidden = CA.ligado();
   SM.desenha();
   const D = N.estudos(), s0 = sem();
   const dias = [0, 1, 2, 3, 4, 5, 6].map(i => mais(i, s0));
@@ -81,7 +82,7 @@ function ir(v) { if (v !== 'mes') M_.fecha(); if (v !== 'fin') X.zera(); tela = 
 function tranca() { ['revs', 'mcapa', 'mmetas', 'mfotos', 'mais_', 'tmetas', 'ano_', 'agenda', 'alvos', 'apps', 'pas', 'qd', 'cols', 'mem', 'nl', 'nl2', 'lvs', 'livre', 'passo', 'vence', 'gastos', 'onde', 'organiza', 'fi', 'mapa', 'dc', 'nome', 'data', 'nuvem'].forEach(i => { $(i).textContent = ''; }); [...document.querySelectorAll('.eu')].forEach(i => { i.removeAttribute('src'); i.hidden = true; }); if ($('dlg').open) $('dlg').close(); ir('entrar'); }
 
 const abre = (t, h) => { $('dt').textContent = t; $('dc').innerHTML = h; if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0; $('dt').focus({ preventScroll: true }); };
-const UI = { esc, abre, CIR, MAIS, SETA: '<svg class="seta" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>', ir: v => { if ($('dlg').open) $('dlg').close(); ir(v); }, draw: () => draw() }; G.ligar(UI, BN.lembrete); BN.ligar(UI); V.ligar(UI); M_.ligar(UI); DS.ligar(UI, M_); SM.ligar(UI, alvo, AR); X.ligar(UI);
+const UI = { esc, abre, CIR, MAIS, SETA: '<svg class="seta" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>', ir: v => { if ($('dlg').open) $('dlg').close(); ir(v); }, draw: () => draw() }; G.ligar(UI, BN.lembrete); BN.ligar(UI); V.ligar(UI); M_.ligar(UI); DS.ligar(UI, M_); SM.ligar(UI, alvo, AR); CA.ligar(UI); X.ligar(UI);
 const li = h => `<div class="li">${h}</div>`, SAI = '<button class="lk" data-sai>Fechar</button>';
 const pede = (t, v, k, p = '') => { abre(t, `<textarea id="fala" aria-label="${esc(t)}" placeholder="${esc(p)}">${esc(v)}</textarea><div class="li"><button class="bt" data-sv="${k}">Guardar</button>${SAI}</div>`); $('fala').focus(); };
 const dizDia = e => e.rep ? (e.rep.length === 7 ? 'Todo dia' : 'Toda semana: ' + e.rep.map(i => LD[i]).join(', ')) : C(quando(e.d));
@@ -123,6 +124,7 @@ document.addEventListener('click', async ev => {
   else if (D.g) BN.toque(D) || G.toque(D, b) || X.toque(D, b);
   else if (D.b) V.toque(D, b);
   else if ('vira' in D) { viu(); troca(modo === 'mes' ? 'ano' : 'mes'); }
+  else if (D.c) CA.toque(D, b);
   else if (D.w) SM.toque(D, b);
   else if (D.d) DS.toque(D);
   else if (D.m) M_.toque(D, b);
@@ -144,7 +146,7 @@ document.addEventListener('click', async ev => {
   else if (b.id === 'sair') { b.disabled = true; try { await N.sair(); tranca(); } catch (x) { abre('Ainda não', `<p>${esc(x.message)}</p>${li(SAI)}`); } b.disabled = false; }
   else if ('sai' in D) $('dlg').close();
 });
-N.aoSincronizar(() => { if (!N.conta()) return tranca(); if (!N.semNuvem()) F_.herdar(E(), por); if (tela !== 'entrar') { draw(); if (!N.semNuvem()) M_.virada(); } });
+N.aoSincronizar(() => { if (!N.conta()) return tranca(); if (!N.semNuvem()) F_.herdar(E(), por); if (tela !== 'entrar') { draw(); if (!N.semNuvem()) { M_.virada(); CA.busca(); } } });
 // O teclado do celular empurra a janela para cima, em vez de cobrir o campo.
 const vv = window.visualViewport; if (vv) { const t = () => $('dlg').style.setProperty('--teclado', Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) + 'px'); vv.addEventListener('resize', t); vv.addEventListener('scroll', t); }
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => N.conta() && mapa(), 120); });

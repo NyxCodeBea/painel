@@ -1,6 +1,6 @@
 // Conta e nuvem (Supabase), a mesma conta dos outros apps. A chave abaixo é PÚBLICA:
 // quem protege os dados é a regra do banco, em que cada conta só lê e grava a própria linha.
-import { E, trocar, juntar, aoSalvar, limpar } from './estado.js?v=23';
+import { E, trocar, juntar, aoSalvar, limpar } from './estado.js?v=24';
 const URL_ = 'https://hxskchxnljvkictkpgih.supabase.co', PUB = 'sb_publishable_kW43IRyYvWK1XbEkf2377Q_8sEGq1aX';
 const SK = 'painel.nuvem', DONO = 'painel.dono', FOTOS = 'painel.fotos', DIAS = 'painel.dias', TAB = '/rest/v1/painel_progress', TF = '/rest/v1/painel_fotos';
 const lerL = (k, p = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? p; } catch { return p; } };
@@ -30,6 +30,7 @@ const TC = '/rest/v1/painel_copias';
 export async function copias() { const a = await ficha(), r = await pedir(TC + '?select=dia&order=dia.desc&limit=30', { headers: H(a) }); if (r.status === 404) return []; if (!r.ok) throw new Error('copias'); return r.json(); }
 export async function copia(dia) { const a = await ficha(), r = await pedir(TC + '?select=data&dia=eq.' + encodeURIComponent(dia), { headers: H(a) }); return r.ok ? (await r.json())[0]?.data : null; }
 export async function apagarFoto(n) { const a = await ficha(), r = await pedir(TF + '?nome=eq.' + encodeURIComponent(n), { method: 'DELETE', headers: H(a) }); if (!r.ok) throw new Error('foto'); mexeu++; delete fotos[n]; delete indice[n]; porL('painel.indice', indice); await bd('readwrite', s => s.delete(n)); }
+export async function rpc(nome, dados = {}) { const r = await pedir('/rest/v1/rpc/' + nome, { method: 'POST', headers: H(await ficha()), body: JSON.stringify(dados) }); if (!r.ok) throw new Error('rpc'); return r.status === 204 ? '' : r.json(); }
 export const estudos = () => dias;
 
 async function pedir(url, op = {}) {

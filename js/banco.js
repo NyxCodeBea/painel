@@ -1,10 +1,10 @@
 // Duas coisas rápidas da grana: o extrato do domingo e o dinheiro da pizzaria.
-import { E, por, tirar } from './estado.js?v=23';
-import { key, mais } from './datas.js?v=23';
-import { R } from './dinheiro.js?v=23';
-import * as F from './fin.js?v=23';
-import * as G from './grana.js?v=23';
-import { texto, ler, comparar, virar } from './extrato.js?v=23';
+import { E, por, tirar } from './estado.js?v=24';
+import { key, mais } from './datas.js?v=24';
+import { R } from './dinheiro.js?v=24';
+import * as F from './fin.js?v=24';
+import * as G from './grana.js?v=24';
+import { texto, ler, comparar, virar } from './extrato.js?v=24';
 const { campo, sel, chips, marcado, val, din, DEC, ERRO, erro, fim, dt, opCat } = G, $ = i => document.getElementById(i), H = key, L = c => F.L(E(), c);
 const bt = (t, a) => `<button class="bt" ${a}>${t}</button>`, lk = (t, a) => `<button class="lk" ${a}>${t}</button>`, li = h => `<div class="li">${h}</div>`;
 const INI = '2027-01-01'; // pedido dela: dezembro não conta

@@ -1,6 +1,6 @@
 // Motor das finanças: recebe os dados e a data, devolve as contas. Não grava nada e não conhece a tela.
 // Valores em centavos inteiros. Previsto é calculado na hora; só vira movimentação quando ela confirma.
-import { key, mais } from './datas.js?v=23';
+import { key, mais } from './datas.js?v=24';
 const pad = n => String(n).padStart(2, '0');
 export const mesDe = d => d.slice(0, 7);
 export const addM = (m, n) => { const t = +m.slice(0, 4) * 12 + +m.slice(5, 7) - 1 + n; return `${Math.floor(t / 12)}-${pad(t % 12 + 1)}`; };
