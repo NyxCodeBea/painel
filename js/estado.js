@@ -1,7 +1,7 @@
 // Tudo o que é dela. Fica no aparelho e, com login, na nuvem. Este arquivo não traz nenhum dado pessoal.
 const K = 'painel.v1';
-const COLS = ['ev', 'cab', 'ano', 'mem', 'alvo', 'um'];
-const vazio = () => ({ v: 1, ev: {}, cab: {}, ano: {}, mem: {}, alvo: {}, um: {} });
+const COLS = ['ev', 'cab', 'ano', 'mem', 'alvo', 'um', 'gas', 'fix', 'pot', 'liv'];
+const vazio = () => ({ v: 1, ev: {}, cab: {}, ano: {}, mem: {}, alvo: {}, um: {}, gas: {}, fix: {}, pot: {}, liv: {} });
 let st = vazio();
 try { const s = JSON.parse(localStorage.getItem(K)); if (s?.v === 1) st = { ...vazio(), ...s }; } catch {}
 const ouvintes = [];
@@ -21,6 +21,7 @@ export const um = (k, pad) => st.um[k]?.x ?? pad;
 export function juntar(a, b) {
   if (b?.v !== 1) return a;
   const o = vazio();
-  for (const c of COLS) { o[c] = { ...b[c] }; for (const k in a[c]) if (!o[c][k] || (a[c][k].ts || 0) >= (o[c][k].ts || 0)) o[c][k] = a[c][k]; }
+  for (const c in b) if (!COLS.includes(c)) o[c] = b[c]; // guarda o que uma versão mais nova criou
+  for (const c of COLS) { o[c] = { ...b[c] }; for (const k in a[c] || {}) if (!o[c][k] || (a[c][k].ts || 0) >= (o[c][k].ts || 0)) o[c][k] = a[c][k]; }
   return o;
 }
