@@ -1,17 +1,17 @@
 // A folhinha do mês: um desenho em cada dia que tem coisa, a janela do dia e o aviso de hoje quando ela entra.
-import { E, lista } from './estado.js?v=26';
-import { key, mais, LD, wd } from './datas.js?v=26';
-import { ic } from './icones.js?v=26';
-import * as G from './grana.js?v=26';
-import * as CA from './calendario.js?v=26';
-import * as MS from './mensal.js?v=26';
+import { E, lista } from './estado.js?v=27';
+import { key, mais, LD, wd } from './datas.js?v=27';
+import { ic } from './icones.js?v=27';
+import * as G from './grana.js?v=27';
+import * as CA from './calendario.js?v=27';
+import * as MS from './mensal.js?v=27';
 let U, AR, mes = '', hoje_ = false; export const ligar = (u, ar) => { U = u; AR = ar; };
 const $ = i => document.getElementById(i), C = s => s.replace(/^./, c => c.toUpperCase()), p2 = n => String(n).padStart(2, '0');
 const NM = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const soma = (m, n) => { const t = +m.slice(0, 4) * 12 + +m.slice(5) - 1 + n; return `${Math.floor(t / 12)}-${p2(t % 12 + 1)}`; }, ult = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), agora = () => key().slice(0, 7);
 // O desenho sai do que ela escreveu. A primeira regra que combina vale.
 const REG = [[/\b(unhas?|manicure|pedicure|esmalt)/, 'esmalte'], [/\b(dentista|dentes?|aparelho|ortodont)/, 'dente'], [/\b(anivers|niver\b|parabens|festa)/, 'bolo'], [/\b(muay|boxe|luta|jiu)/, 'luva'], [/\b(academia|treino|treinar|musculacao|pilates|corrida|correr|caminhada|yoga)/, 'peso'], [/\b(gravar|gravacao|video|youtube|canal|shorts?|editar|edicao)/, 'camera'], [/\b(cabelo|cabeleireir|corte|salao|sobrancelha|depila|cilios)/, 'tesoura'], [/\b(faculdade|aula|prova|curso|estud|python|ingles|mandarim|escola)/, 'capelo'], [/\b(livro|ler|leitura)/, 'livro'], [/\b(remedio|comprimido|injecao|vacina|farmacia|mounjaro|monjaro)/, 'pilula'], [/\b(medic|consulta|exame|hospital|nutri|psicolog|terapia|dermat|gineco|fisio)/, 'saude'], [/\b(viagem|viajar|voo|aeroporto|praia|europa|embarque)/, 'aviao'], [/\b(igreja|missa|culto|terreiro|vela|guias?|orar|oracao|rezar|deus|medita)/, 'vela'], [/\b(banco|pagar|boleto|conta|salario|dinheiro|pix|cartao|fatura|imposto)/, 'nota'], [/\b(reuniao|cliente|entrevista|trabalho)/, 'pessoas'], [/\b(ligar|telefon|ligacao)/, 'fone'], [/\b(almoco|jantar|restaurante|pizz|cafe|comer|churrasco|lanche)/, 'prato'], [/\b(carro|mecanico|oficina|detran|ipva)/, 'carro'], [/\b(pet|veterinari|cachorr|gat[oa]s?\b|banho e tosa)/, 'pata'], [/\b(mercado|compras|shopping|roupa|loja)/, 'sacola'], [/\b(casa|faxina|limpar|limpeza|mudanca)/, 'casa'], [/\b(presente)/, 'presente'], [/\b(fechar a semana|planejar|organizar)/, 'lista']];
-export const desenho = e => e.fix ? 'nota' : REG.find(([r]) => r.test(e.t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')))?.[1] || ({ esp: 'vela', fin: 'nota' }[e.a] || 'estrela');
+export const desenho = e => REG.find(([r]) => r.test(e.t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')))?.[1] || (e.fix ? 'nota' : '') || ({ esp: 'vela', fin: 'nota' }[e.a] || 'estrela');
 // Tudo o que cai entre dois dias: o que ela anotou, as contas e o calendário do iPhone.
 function periodo(de, ate) {
   const o = {}, poe = e => { (o[e.k] ||= []).push(e); };

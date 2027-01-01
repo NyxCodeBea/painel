@@ -1,6 +1,6 @@
 // Motor das finanças: recebe os dados e a data, devolve as contas. Não grava nada e não conhece a tela.
 // Valores em centavos inteiros. Previsto é calculado na hora; só vira movimentação quando ela confirma.
-import { key, mais } from './datas.js?v=26';
+import { key, mais } from './datas.js?v=27';
 const pad = n => String(n).padStart(2, '0');
 export const mesDe = d => d.slice(0, 7);
 export const addM = (m, n) => { const t = +m.slice(0, 4) * 12 + +m.slice(5, 7) - 1 + n; return `${Math.floor(t / 12)}-${pad(t % 12 + 1)}`; };
@@ -66,9 +66,11 @@ function ocorre(S, r, ate) {
   const o = [], fim = r.ate && r.ate < ate ? r.ate : ate, p = d => { if (d < r.de || d > fim) return; const c = chave(r, d); if (!vivo(S, 'mov', 'r_' + c) && !r.pu?.[c]) o.push({ d, c }); };
   if (r.fr === 'sem') for (let d = r.de; d <= fim; d = mais(7, d)) p(d);
   else if (r.fr === 'ano') for (let a = +r.de.slice(0, 4); a <= +fim.slice(0, 4); a++) p(dm(a + r.de.slice(4, 7), r.dia));
-  else for (let m = mesDe(r.de); m <= mesDe(fim); m = addM(m, 1)) p(diaDe(r, m));
+  // Dia variável (unha, por exemplo): vale o dia que ela marcou naquele mês. Sem marcar, conta no último dia conhecido e avisa (sd).
+  else for (let m = mesDe(r.de); m <= mesDe(fim); m = addM(m, 1)) { if (!r.dv) { p(diaDe(r, m)); continue; } const c = r.id + '_' + m, x = r.dd?.[c], d = x || diaDe(r, m); if (d <= fim && !vivo(S, 'mov', 'r_' + c) && !r.pu?.[c]) o.push({ d, c, sd: x ? 0 : 1 }); }
   return o;
 }
+export const proxima = (S, r, hoje = key()) => ocorre(S, r, dm(addM(mesDe(hoje), 13), 31)).find(x => mesDe(x.d) >= mesDe(hoje));
 
 // Valor variável (água, luz): vale o que ela colocou para aquele mês; sem ele, o último pago; sem nada, zero. ab = ainda em aberto.
 export const valorRec = (S, r, c) => { if (!r.va) return { v: r.v }; if (c && r.vv?.[c]) return { v: r.vv[c] }; const u = L(S, 'mov').filter(m => m.rec === r.id).sort((a, b) => a.d < b.d ? -1 : 1).pop(); return { v: u ? u.v : r.v || 0, ab: 1 }; };
@@ -128,7 +130,7 @@ export const pendentes = (S, ate, hoje = key()) => memo('p' + ate + hoje, () => 
 function pend_(S, ate, hoje) {
   const o = [], p = (id, tipo, d, t, v, sn, x = {}) => { if (d <= ate) o.push({ id, tipo, d, t, v, sn, at: d < hoje, ...x }); };
   for (const m of L(S, 'mov')) if (!m.pg && !m.car) p(m.id, 'mov', m.ve || m.d, m.t, m.v, m.tp === 'rec' ? 1 : m.tp === 'tra' ? 0 : -1, { c: m.c, s: m.s, con: m.con });
-  for (const r of L(S, 'rec')) if (!r.car) for (const x of ocorre(S, r, ate)) p('r_' + x.c, 'rec', x.d, r.t, valorRec(S, r, x.c).v, r.tp === 'rec' ? 1 : -1, { ab: valorRec(S, r, x.c).ab, c: r.c, s: r.s, con: r.con, rec: r.id, k: x.c, ass: r.ass });
+  for (const r of L(S, 'rec')) if (!r.car) for (const x of ocorre(S, r, ate)) p('r_' + x.c, 'rec', x.sd && x.d < hoje && mesDe(x.d) === mesDe(hoje) ? hoje : x.d, r.t, valorRec(S, r, x.c).v, r.tp === 'rec' ? 1 : -1, { ab: valorRec(S, r, x.c).ab, c: r.c, s: r.s, con: r.con, rec: r.id, k: x.c, ass: r.ass, sd: x.sd });
   for (const k of L(S, 'car')) for (const f of faturas(S, k, hoje, mesDe(ate))) if (f.falta > 0) p(`f_${k.id}_${f.f}`, 'fat', f.ve, 'Fatura ' + k.t, f.falta, -1, { car: k.id, f: f.f, con: k.con });
   for (const d of L(S, 'div')) for (const x of aPagar(S, d)) p(x.c, 'div', x.d, `${d.t}, ${x.i} de ${d.n}`, x.v, -1, { div: d.id, pr: x.pr, ju: x.ju, con: d.con, c: 'ban', s: 'ban1' });
   return o.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.t < b.t ? -1 : 1);
@@ -147,7 +149,7 @@ export function linhas(S, de, ate, hoje = key()) {
     for (const x of itens(S, k, ate)) p({ id: x.id, ts: x.ts, rec: x.rec, ab: x.ab, k: x.k, mt: x.est ? 'est' : 'des', d: x.d, t: x.t + (x.n > 1 ? ` ${x.i}/${x.n}` : ''), v: Math.abs(x.v), c: x.c || '', s: x.s || '', con: '', car: k.id, st: x.prev || x.d > hoje ? 'previsto' : 'feito', de: x.v });
     for (const a of L(S, 'faj')) if (a.car === k.id) { const f = fatura(S, k, a.fm, hoje); if (f.dif) p({ mt: 'aju', d: f.fe, t: 'Diferença da fatura ' + k.t, v: Math.abs(f.dif), c: '', s: '', con: '', car: k.id, st: f.fe > hoje ? 'previsto' : 'feito', de: f.dif }); }
   }
-  for (const e of pendentes(S, ate, hoje)) if (e.tipo !== 'mov') p({ ev: e.id, ab: e.ab, mt: e.tipo === 'fat' ? 'fat' : e.tipo === 'div' ? 'amo' : e.sn > 0 ? 'rec' : 'des', d: e.d, t: e.t, v: e.v, c: e.c || '', s: e.s || '', con: e.con || '', car: e.car || '', st: e.at ? 'atrasado' : 'previsto', re: e.tipo === 'rec' && e.sn > 0 ? e.v : 0, de: e.tipo === 'div' ? e.ju : e.tipo === 'rec' && e.sn < 0 ? e.v : 0 });
+  for (const e of pendentes(S, ate, hoje)) if (e.tipo !== 'mov') p({ ev: e.id, ab: e.ab, sd: e.sd, mt: e.tipo === 'fat' ? 'fat' : e.tipo === 'div' ? 'amo' : e.sn > 0 ? 'rec' : 'des', d: e.d, t: e.t, v: e.v, c: e.c || '', s: e.s || '', con: e.con || '', car: e.car || '', st: e.at ? 'atrasado' : 'previsto', re: e.tipo === 'rec' && e.sn > 0 ? e.v : 0, de: e.tipo === 'div' ? e.ju : e.tipo === 'rec' && e.sn < 0 ? e.v : 0 });
   return o.sort((a, b) => a.d > b.d ? -1 : a.d < b.d ? 1 : (b.ts || 0) - (a.ts || 0) || ((a.id || a.ev || '') > (b.id || b.ev || '') ? -1 : 1)); // no mesmo dia, o anotado por último vem primeiro
 }
 export const filtra = (l, f) => l.filter(x => (!f.tp || x.mt === f.tp) && (!f.con || x.con === f.con || x.dst === f.con) && (!f.car || x.car === f.car) && (!f.c || (f.c === '-' ? !x.c && (x.de || x.re) : x.c === f.c)) && (!f.s || x.s === f.s) && (!f.st || x.st === f.st) && (!f.q || x.t?.toLowerCase().includes(f.q.toLowerCase())));
