@@ -6,6 +6,6 @@ Painel pessoal, para celular e computador. Site estático no GitHub Pages.
 - `js/nuvem.js`: conta e sincronização (Supabase, tabelas `painel_progress` e `painel_fotos`, protegidas por conta). Lê só os dias estudados dos outros apps, sem alterar nada neles.
 - `js/estado.js`: o que fica salvo. `js/datas.js`: entende dia, hora e repetição. `js/app.js`: as telas.
 - Sair da conta sobe tudo para a nuvem e depois apaga o que estava no aparelho.
-- `js/dinheiro.js` e `js/grana.js`: gastos, contas fixas, potes e "posso gastar". `js/livros.js`: a estante.
+- `js/fin.js`: motor das finanças (saldos, faturas, parcelas, recorrências, dívidas, projeção), sem tela. `js/grana.js`: a frente da Grana e os lançamentos. `js/financas.js`: contas, cartões, cofres, dívidas, orçamento, planos e relatórios. `js/dinheiro.js`: entende o que foi dito ou fotografado. `js/livros.js`: a estante. `js/meses.js`: as doze revistas do ano.
 - `leitor/`: Tesseract.js (Apache 2.0), lê comprovantes no próprio aparelho, sem enviar a imagem.
 - Letras: Inter e Playfair Display (SIL Open Font License).

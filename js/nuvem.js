@@ -1,6 +1,6 @@
 // Conta e nuvem (Supabase), a mesma conta dos outros apps. A chave abaixo é PÚBLICA:
 // quem protege os dados é a regra do banco, em que cada conta só lê e grava a própria linha.
-import { E, trocar, juntar, aoSalvar, limpar } from './estado.js?v=6';
+import { E, trocar, juntar, aoSalvar, limpar } from './estado.js?v=7';
 const URL_ = 'https://hxskchxnljvkictkpgih.supabase.co', PUB = 'sb_publishable_kW43IRyYvWK1XbEkf2377Q_8sEGq1aX';
 const SK = 'painel.nuvem', DONO = 'painel.dono', FOTOS = 'painel.fotos', DIAS = 'painel.dias', TAB = '/rest/v1/painel_progress', TF = '/rest/v1/painel_fotos';
 const lerL = (k, p = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? p; } catch { return p; } };
@@ -24,6 +24,11 @@ async function trazer(n, a) {
   if (x && sess && /^data:image\/(png|webp|jpeg);base64,[\w+/=]+$/.test(x.dados)) await guardaLocal(n, { x: x.dados, em: +new Date(x.updated_at) });
 }
 export async function carregarMes(m) { try { const a = navigator.onLine ? await ficha() : ''; for (const n of fotosDe(m)) await trazer(n, a); } catch {} }
+export async function carregar(n) { try { if (indice[n]) await trazer(n, navigator.onLine ? await ficha() : ''); } catch {} }
+// Cópias diárias que o banco guarda sozinho.
+const TC = '/rest/v1/painel_copias';
+export async function copias() { const a = await ficha(), r = await pedir(TC + '?select=dia&order=dia.desc&limit=30', { headers: H(a) }); if (r.status === 404) return []; if (!r.ok) throw new Error('copias'); return r.json(); }
+export async function copia(dia) { const a = await ficha(), r = await pedir(TC + '?select=data&dia=eq.' + encodeURIComponent(dia), { headers: H(a) }); return r.ok ? (await r.json())[0]?.data : null; }
 export async function apagarFoto(n) { const a = await ficha(), r = await pedir(TF + '?nome=eq.' + encodeURIComponent(n), { method: 'DELETE', headers: H(a) }); if (!r.ok) throw new Error('foto'); mexeu++; delete fotos[n]; delete indice[n]; porL('painel.indice', indice); await bd('readwrite', s => s.delete(n)); }
 export const estudos = () => dias;
 
@@ -60,7 +65,7 @@ export async function sair() {
   pedir('/auth/v1/logout?scope=local', { method: 'POST', headers: { Authorization: 'Bearer ' + a } }).catch(() => {});
 }
 const H = a => ({ Authorization: 'Bearer ' + a }), SOBE = a => ({ ...H(a), Prefer: 'resolution=merge-duplicates,return=minimal' });
-const enviar = async (a, keepalive) => { const r = await pedir(TAB + '?on_conflict=user_id', { method: 'POST', keepalive, headers: SOBE(a), body: JSON.stringify({ data: E(), updated_at: new Date().toISOString() }) }); if (!r.ok) throw new Error('envio'); };
+const enviar = async (a, keepalive) => { const r = await pedir(TAB + '?on_conflict=user_id', { method: 'POST', keepalive, headers: SOBE(a), body: JSON.stringify({ data: E(), updated_at: new Date().toISOString() }) }); if (!r.ok) throw new Error(r.status === 400 ? 'recusado' : 'envio'); };
 // Dias estudados: lê só os dias de cada app, nunca muda nada neles.
 async function buscarDias(a) {
   const T = { idiomas: ['progress', 'days'], python: ['passinho_progress', 'dias'], ia: ['faisca_progress', 'dias'], seg: ['brechinha_progress', 'dias'] };
@@ -74,7 +79,7 @@ async function buscarFotos(a) {
   const novo = {}; for (const f of await r.json()) novo[f.nome] = +new Date(f.updated_at); if (!sess || v !== mexeu || subindo) return;
   indice = novo; porL('painel.indice', indice);
   for (const n of Object.keys(fotos)) if (!indice[n]) delete fotos[n]; // apagada em outro aparelho
-  for (const n of Object.keys(indice)) if (!n.startsWith('m-')) await trazer(n, a);
+  for (const n of Object.keys(indice)) if (!/^[mc]-/.test(n)) await trazer(n, a); // fotos dos meses e comprovantes só quando ela abre
 }
 export async function guardarFoto(nome, dados) {
   subindo++;
@@ -98,7 +103,7 @@ export function sincronizar() {
         await Promise.all([buscarDias(a), buscarFotos(a)]);
         if (sess) { sess.ult = Date.now(); porL(SK, sess); } aviso = '';
       }
-    } catch { aviso = !sess ? 'Entre de novo na sua conta.' : 'Sem conexão com a nuvem. Está salvo neste aparelho e sobe sozinho depois.'; }
+    } catch (x) { aviso = x.message === 'recusado' ? 'O banco recusou um dado da grana. Está salvo neste aparelho; me avise para corrigir.' : !sess ? 'Entre de novo na sua conta.' : 'Sem conexão com a nuvem. Está salvo neste aparelho e sobe sozinho depois.'; }
     rodando = null; ouvintes.forEach(f => f());
     if (denovo) { denovo = false; agendar(500); }
   })();

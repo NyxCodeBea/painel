@@ -1,10 +1,11 @@
 // O ano em revistas: cada mês tem capa, metas, fotos e lembranças próprias. Tudo é separado pela data,
 // então a virada do mês acontece sozinha e o mês que passou continua guardado.
-import { E, por, tirar, lista, um } from './estado.js?v=6';
-import { key } from './datas.js?v=6';
-import { R } from './dinheiro.js?v=6';
-import * as N from './nuvem.js?v=6';
-import * as V from './livros.js?v=6';
+import { E, por, tirar, lista, um } from './estado.js?v=7';
+import { key } from './datas.js?v=7';
+import { R } from './dinheiro.js?v=7';
+import { gastou } from './grana.js?v=7';
+import * as N from './nuvem.js?v=7';
+import * as V from './livros.js?v=7';
 let U, aberto = '', vendo = ''; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), PAG = 100, FOTOS = 5;
 export const agora = () => key().slice(0, 7);
@@ -28,7 +29,7 @@ export function desenha() {
   $('ano_').textContent = ano;
   $('revs').innerHTML = [h, ...T.filter(m => m !== h)].map(m => { const c = capa(m), f = m > h; return `<button class="rv ${m === h ? 'gd' : ''} ${f ? 'fu' : ''}" data-m="abre" data-k="${m}" ${f ? 'disabled' : ''} aria-label="${nome(m)}${f ? ', em breve' : ''}">${c && !f ? `<img src="${c}" alt="">` : `<b>${marca}</b><span>${nome(m)}</span>${f ? '<em>Em breve</em>' : ''}`}</button>`; }).join('');
   if (!aberto) return;
-  const m = aberto, c = capa(m), F = N.fotosDe(m), n = nome(m, 0), L = livros(m), g = lista('gas').filter(x => !x.in && x.d.startsWith(m)).reduce((s, x) => s + x.v, 0);
+  const m = aberto, c = capa(m), F = N.fotosDe(m), n = nome(m, 0), L = livros(m), g = gastou(m + '-01', m + '-31');
   $('mcapa').innerHTML = c ? `<img src="${c}" alt="Capa de ${n}">` : `<div class="sc"><h2>${nome(m)}</h2><button class="bt" data-foto="capa">Colocar a capa</button></div>`;
   document.querySelector('#mes .tc').hidden = !c;   $('mmetas').innerHTML = htmlMetas(m); $('tmetas').textContent = `Metas de ${n}`;
   const vagas = Math.max(0, FOTOS - F.length);

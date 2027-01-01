@@ -1,9 +1,11 @@
-import { E, por, tirar, lista, um } from './estado.js?v=6';
-import * as N from './nuvem.js?v=6';
-import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=6';
-import * as G from './grana.js?v=6';
-import * as V from './livros.js?v=6';
-import * as M_ from './meses.js?v=6';
+import { E, por, tirar, lista, um } from './estado.js?v=7';
+import * as N from './nuvem.js?v=7';
+import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=7';
+import * as G from './grana.js?v=7';
+import * as V from './livros.js?v=7';
+import * as M_ from './meses.js?v=7';
+import * as X from './financas.js?v=7';
+import * as F_ from './fin.js?v=7';
 const $ = i => document.getElementById(i), esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), C = s => s.replace(/^./, c => c.toUpperCase());
 const AR = { pro: 'Profissional', pes: 'Pessoal', esp: 'Espiritual', fin: 'Financeira' };
 const CIR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12.300 2.700 2.700L16 9.700"/></svg>';
@@ -24,9 +26,10 @@ function agenda() {
 }
 const alvo = a => { const x = E().alvo[a]; return !x || x.del || !x.t || (x.ok && x.ok !== sem()) ? null : x; };
 
-function draw() {
+const draw = () => F_.numaVez(desenhaTudo);
+function desenhaTudo() {
   const h = key(); $('nome').textContent = um('nome', '2027'); $('data').textContent = `${C(LD[wd(h)])}, ${+h.slice(8)} ${new Date().toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}`;
-  $('agenda').innerHTML = agenda().map(e => `<div class="ln ${e.ok ? 'ok' : ''}"><div class="dq">${e.k === h ? 'Hoje' : e.k < h || e.k > mais(6) ? +e.k.slice(8) + '/' + +e.k.slice(5, 7) : SD[wd(e.k)]}${e.h ? `<em>${esc(e.h)}</em>` : ''}</div><button class="o" ${e.fix ? 'data-g="fixa" data-i' : 'data-ev'}="${esc(e.id)}" data-k="${e.k}"><span class="tx">${esc(e.t)}</span><em>${esc(e.x || AR[e.a])}</em></button>${e.fix ? ck(`data-g="pagou" data-i="${esc(e.id)}" data-m="${e.k.slice(0, 7)}"`, 0, e.t) : ck(`data-ok="${esc(e.id)}" data-k="${e.k}"`, e.ok, e.t)}</div>`).join('') || '<p class="vz">Semana livre.</p>';
+  $('agenda').innerHTML = agenda().map(e => `<div class="ln ${e.ok ? 'ok' : ''}"><div class="dq">${e.k === h ? 'Hoje' : e.k < h || e.k > mais(6) ? +e.k.slice(8) + '/' + +e.k.slice(5, 7) : SD[wd(e.k)]}${e.h ? `<em>${esc(e.h)}</em>` : ''}</div><button class="o" ${e.fix ? 'data-g="ev" data-i' : 'data-ev'}="${esc(e.id)}" data-k="${e.k}"><span class="tx">${esc(e.t)}</span><em>${esc(e.x || AR[e.a])}</em></button>${e.fix ? ck(`data-g="ev" data-i="${esc(e.id)}"`, 0, e.t) : ck(`data-ok="${esc(e.id)}" data-k="${e.k}"`, e.ok, e.t)}</div>`).join('') || '<p class="vz">Semana livre.</p>';
   const com = Object.keys(AR).filter(alvo), sem_ = Object.keys(AR).filter(k => !alvo(k));
   $('alvos').innerHTML = com.map(a => { const x = alvo(a); return `<div class="ln ${x.ok ? 'ok' : ''}"><button data-alvo="${a}"><span class="tx">${esc(x.t)}</span><em>${AR[a]}</em></button>${ck(`data-sok="${a}"`, x.ok, x.t)}</div>`; }).join('') + (sem_.length ? `<div class="et">${sem_.map(a => `<button class="pi" data-alvo="${a}">${MAIS}${AR[a]}</button>`).join('')}</div>` : '');
   const D = N.estudos(), s0 = sem();
@@ -35,7 +38,7 @@ function draw() {
   $('pas').innerHTML = Object.keys(AR).map(a => `<button data-area="${a}" aria-pressed="${a === area}">${AR[a]}</button>`).join('');
   const x = alvo(area), M = lista('ano').filter(m => m.a === area);
   $('qd').innerHTML = `<section class="se"><h3>Nesta semana</h3>${x ? `<div class="ln ${x.ok ? 'ok' : ''}"><button data-alvo="${area}"><span class="tx">${esc(x.t)}</span></button>${ck(`data-sok="${area}"`, x.ok, x.t)}</div>` : `<div class="et"><button class="pi" data-alvo="${area}">${MAIS}Escolher um alvo</button></div>`}</section><section class="se"><header><h3>Em ${M_.nome(M_.agora(), 0)}</h3><button class="mz" data-nmes="${area}" aria-label="Nova meta do mês">${MAIS}</button></header>${M_.htmlMetas(M_.agora(), area) || '<p class="vz">Um passo pequeno, só para este mês.</p>'}</section><section class="se"><header><h3>Até dezembro</h3><button class="mz" data-ano="${area}" aria-label="Nova meta">${MAIS}</button></header>${M.map(m => `<div class="ln ${m.ok ? 'ok' : ''}"><button data-meta="${esc(m.id)}"><span class="tx">${esc(m.t)}</span></button>${ck(`data-mok="${esc(m.id)}"`, m.ok, m.t)}</div>`).join('') || '<p class="vz">Essa parte é só sua. Conte quando quiser.</p>'}</section>`;
-  G.desenha(); V.desenha(); M_.desenha();
+  if (tela === 'grana') G.desenha(); if (tela === 'fin') X.desenha(); V.desenha(); M_.desenha();
   $('cols').innerHTML = lista('cab').reverse().map(c => `<button class="id" data-mv="${esc(c.id)}"><span>${esc(c.t)}</span><em>${c.a === 'dia' ? 'Um dia' : AR[c.a]}</em></button>`).join('') || '<p class="vz">Cabeça vazia. Aproveite.</p>';
   const foto = N.foto('foto'); document.querySelectorAll('.eu').forEach(i => { i.hidden = !foto; if (foto && i.src !== foto) i.src = foto; });
   $('nuvem').textContent = N.situacao(); mapa();
@@ -60,12 +63,12 @@ function mapa() {
     B.querySelector('svg').innerHTML = `<path d="${d}"/>`; };
   im.onload = fios; im.src = foto;
 }
-function ir(v) { if (v !== 'mes') M_.fecha(); tela = v; $('app').dataset.t = v; document.querySelectorAll('.v').forEach(e => e.classList.toggle('on', e.id === v)); $('app').classList.toggle('on', v !== 'entrar'); document.querySelectorAll('#doca button').forEach(b => b.dataset.ir === (v === 'livros' || v === 'mes' ? 'mural' : v) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); scrollTo(0, 0); if (v !== 'entrar') draw(); }
+function ir(v) { if (v !== 'mes') M_.fecha(); if (v !== 'fin') X.zera(); tela = v; $('app').dataset.t = v; document.querySelectorAll('.v').forEach(e => e.classList.toggle('on', e.id === v)); $('app').classList.toggle('on', v !== 'entrar'); document.querySelectorAll('#doca button').forEach(b => b.dataset.ir === ({ livros: 'mural', mes: 'mural', fin: 'grana' }[v] || v) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); scrollTo(0, 0); if (v !== 'entrar') draw(); }
 // Sem conta, a tela fica vazia: nada dela sobra escondido na página.
-function tranca() { ['revs', 'mcapa', 'mmetas', 'mfotos', 'mais_', 'tmetas', 'ano_', 'agenda', 'alvos', 'apps', 'pas', 'qd', 'cols', 'mem', 'nl', 'nl2', 'lvs', 'livre', 'gastos', 'fixas', 'potes', 'mapa', 'dc', 'nome', 'data', 'nuvem'].forEach(i => { $(i).textContent = ''; }); [...document.querySelectorAll('.eu')].forEach(i => { i.removeAttribute('src'); i.hidden = true; }); if ($('dlg').open) $('dlg').close(); ir('entrar'); }
+function tranca() { ['revs', 'mcapa', 'mmetas', 'mfotos', 'mais_', 'tmetas', 'ano_', 'agenda', 'alvos', 'apps', 'pas', 'qd', 'cols', 'mem', 'nl', 'nl2', 'lvs', 'livre', 'passo', 'vence', 'gastos', 'onde', 'organiza', 'fi', 'mapa', 'dc', 'nome', 'data', 'nuvem'].forEach(i => { $(i).textContent = ''; }); [...document.querySelectorAll('.eu')].forEach(i => { i.removeAttribute('src'); i.hidden = true; }); if ($('dlg').open) $('dlg').close(); ir('entrar'); }
 
 const abre = (t, h) => { $('dt').textContent = t; $('dc').innerHTML = h; if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0; $('dt').focus({ preventScroll: true }); };
-const UI = { esc, abre, CIR, MAIS, ir: v => { if ($('dlg').open) $('dlg').close(); ir(v); }, draw: () => draw() }; G.ligar(UI); V.ligar(UI); M_.ligar(UI);
+const UI = { esc, abre, CIR, MAIS, SETA: '<svg class="seta" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>', ir: v => { if ($('dlg').open) $('dlg').close(); ir(v); }, draw: () => draw() }; G.ligar(UI); V.ligar(UI); M_.ligar(UI); X.ligar(UI);
 const li = h => `<div class="li">${h}</div>`, SAI = '<button class="lk" data-sai>Fechar</button>';
 const pede = (t, v, k, p = '') => { abre(t, `<textarea id="fala" aria-label="${esc(t)}" placeholder="${esc(p)}">${esc(v)}</textarea><div class="li"><button class="bt" data-sv="${k}">Guardar</button>${SAI}</div>`); $('fala').focus(); };
 const dizDia = e => e.rep ? (e.rep.length === 7 ? 'Todo dia' : 'Toda semana: ' + e.rep.map(i => LD[i]).join(', ')) : C(quando(e.d));
@@ -91,6 +94,9 @@ $('arq').onchange = async e => { const f = e.target.files[0]; e.target.value = '
 $('arqs').onchange = e => { const F = [...e.target.files]; e.target.value = ''; if (F.length) M_.receber(F, reduzir); };
 $('fe').onsubmit = async e => { e.preventDefault(); $('erro').textContent = ''; $('bte').disabled = true; $('bte').textContent = 'Entrando...'; try { await N.entrar($('email').value, $('senha').value); $('senha').value = ''; $('email').value = ''; ir('hoje'); } catch (x) { $('erro').textContent = x.message; } $('bte').disabled = false; $('bte').textContent = 'Entrar'; };
 $('esq').onclick = async () => { if (!$('email').value.includes('@')) { $('erro').textContent = 'Escreva o seu e-mail primeiro.'; return; } try { await N.esqueci($('email').value); $('erro').textContent = 'Se essa conta existir, o link chega no e-mail.'; } catch { $('erro').textContent = 'Sem internet agora. Tente de novo.'; } };
+$('arqc').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) G.foto(f, reduzir); };
+$('arqj').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) X.arquivo(f); };
+document.addEventListener('change', e => { if (e.target.dataset?.muda) G.muda(e.target); });
 $('rec').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) G.recibo(f); };
 $('sgasto').onsubmit = e => { e.preventDefault(); const t = $('gasto').value.trim(); if (t) { $('gasto').value = ''; $('gasto').blur(); G.anota(t); } };
 // Tocar fora da janela também fecha.
@@ -103,7 +109,7 @@ document.addEventListener('click', async ev => {
   else if (D.sok) { por('alvo', D.sok, { ok: E().alvo[D.sok].ok ? '' : sem() }); draw(); }
   else if (D.mok) { por('ano', D.mok, { ok: !E().ano[D.mok].ok }); draw(); }
   else if (D.area) { area = D.area; draw(); }
-  else if (D.g) G.toque(D, b);
+  else if (D.g) G.toque(D, b) || X.toque(D, b);
   else if (D.b) V.toque(D, b);
   else if (D.m) M_.toque(D, b);
   else if (D.nmes) M_.novaMeta(D.nmes);
@@ -125,7 +131,7 @@ document.addEventListener('click', async ev => {
   else if (b.id === 'sair') { b.disabled = true; try { await N.sair(); tranca(); } catch (x) { abre('Ainda não', `<p>${esc(x.message)}</p>${li(SAI)}`); } b.disabled = false; }
   else if ('sai' in D) $('dlg').close();
 });
-N.aoSincronizar(() => { if (!N.conta()) return tranca(); if (tela !== 'entrar') { draw(); if (!N.semNuvem()) M_.virada(); } });
+N.aoSincronizar(() => { if (!N.conta()) return tranca(); if (!N.semNuvem()) F_.herdar(E(), por); if (tela !== 'entrar') { draw(); if (!N.semNuvem()) M_.virada(); } });
 // O teclado do celular empurra a janela para cima, em vez de cobrir o campo.
 const vv = window.visualViewport; if (vv) { const t = () => $('dlg').style.setProperty('--teclado', Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) + 'px'); vv.addEventListener('resize', t); vv.addEventListener('scroll', t); }
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => N.conta() && mapa(), 120); });

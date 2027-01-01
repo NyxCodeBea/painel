@@ -1,10 +1,6 @@
-// Contas do dinheiro: entende o que ela disse e calcula quanto sobra. Valores sempre em centavos.
-import { key, mais } from './datas.js?v=6';
+// Entende o que ela disse ou fotografou, e responde se dá para gastar. Valores sempre em centavos.
+import { key, mais } from './datas.js?v=7';
 export const R = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-export const CAT = { mercado: 'Mercado', comer: 'Comer fora', transp: 'Transporte', casa: 'Casa', saude: 'Saúde', beleza: 'Beleza', lazer: 'Lazer', estudo: 'Estudo', outros: 'Outros' };
-const PISTA = [['mercado', /mercado|supermerc|padaria|açougue|feira|hortifr|atacad/], ['comer', /café|lanche|almoço|jantar|restaurante|pizza|ifood|hamb|sorvete|açaí|bar(\s|$)|comida|doce/], ['transp', /uber|99|ônibus|gasolina|combust|posto|estaciona|passagem|pedágio|táxi/], ['saude', /farmácia|remédio|médic|dentista|consulta|exame|drog/], ['beleza', /unha|cabelo|salão|sobrancelha|maquiag|perfume|skincare|creme|shampoo/], ['casa', /aluguel|luz|água|internet|energia|condom|gás|móve|limpeza/], ['estudo', /livro|curso|caderno|escola|faculdade|papelaria/], ['lazer', /cinema|show|viagem|presente|festa|netflix|spotify|jogo|passeio|roupa|sapato/]];
-export const categoria = t => PISTA.find(([, r]) => r.test(t.toLowerCase()))?.[0] || 'outros';
-
 const N = { um: 1, uma: 1, dois: 2, duas: 2, três: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13, quatorze: 14, catorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18, dezenove: 19, vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, sessenta: 60, setenta: 70, oitenta: 80, noventa: 90, cem: 100, cento: 100, duzentos: 200, trezentos: 300, quatrocentos: 400, quinhentos: 500, seiscentos: 600, setecentos: 700, oitocentos: 800, novecentos: 900 };
 const P = Object.keys(N).sort((a, b) => b.length - a.length).join('|') + '|mil';
 // "cinquenta e dois" vira 52
@@ -21,7 +17,7 @@ export function lerGasto(txt) {
   const ent = /(^|\s)(recebi|ganhei|entrou|caiu|recebimento)(\s|$)/i.test(t), ontem = /(^|\s)ontem(\s|$)/i.test(t);
   let r = (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/(^|\s)(gastei|paguei|comprei|foi|deu|recebi|ganhei|entrou|caiu|hoje|ontem|anota|anotar|mais)(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').replace(/^[\s,.]*((no|na|nos|nas|em|de|do|da|com|num|numa|um|uma|o|a|pelo|pela|pro|pra)\s+)+/i, '').replace(/(\s+(no|na|em|de|do|da|com|por|a|e))+\s*$/i, '').replace(/[\s,.]+$/, '').trim();
   r = r ? r[0].toUpperCase() + r.slice(1) : ent ? 'Entrada' : 'Gasto';
-  return { v, t: r, in: ent ? 1 : 0, c: ent ? '' : categoria(r), d: ontem ? mais(-1) : key() };
+  return { v, t: r, in: ent ? 1 : 0, d: ontem ? mais(-1) : key() };
 }
 // Lê o texto de um comprovante e acha valor, quem recebeu e a data.
 export function lerRecibo(txt) {
@@ -35,14 +31,7 @@ export function lerRecibo(txt) {
   const ME = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], a = txt.match(/(\d{2})\/(\d{2})\/(20\d{2})/), b = txt.match(/(\d{1,2})\s*(?:de\s*)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?\s*(?:de\s*)?(20\d{2})/i);
   let d = a ? `${a[3]}-${a[2]}-${a[1]}` : b ? `${b[3]}-${String(ME.indexOf(b[2].toLowerCase()) + 1).padStart(2, '0')}-${b[1].padStart(2, '0')}` : key();
   if (d > key() || isNaN(new Date(d + 'T12:00')) || d < mais(-365)) d = key();
-  return { v: vs[0]?.v || 0, t: q || 'Comprovante', c: categoria(txt), d };
-}
-// O que sobra no mês: o que entra, menos contas fixas, gastos e o que foi para os potes.
-export function conta({ renda, gas, fix, pot }, hoje = key()) {
-  const m = hoje.slice(0, 7), doMes = gas.filter(g => g.d.startsWith(m)), soma = l => l.reduce((a, x) => a + x.v, 0);
-  const ent = soma(doMes.filter(g => g.in)), gasto = soma(doMes.filter(g => !g.in)), fixo = soma(fix), pote = pot.reduce((a, p) => a + (p.mv?.[m] || 0), 0);
-  const ult = new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), dias = ult - +hoje.slice(8) + 1, livre = renda + ent - fixo - gasto - pote;
-  return { ent, gasto, fixo, pote, livre, dias, dia: Math.max(0, Math.floor(livre / dias)), ult, doMes };
+  return { v: vs[0]?.v || 0, t: q || 'Comprovante', d };
 }
 // Regra simples e à vista: até um dia de dinheiro é sim, até uma semana é calma, acima disso hoje não.
 export function posso(v, c) {
