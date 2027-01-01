@@ -1,5 +1,5 @@
 // Contas do dinheiro: entende o que ela disse e calcula quanto sobra. Valores sempre em centavos.
-import { key, mais } from './datas.js?v=3';
+import { key, mais } from './datas.js?v=4';
 export const R = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 export const CAT = { mercado: 'Mercado', comer: 'Comer fora', transp: 'Transporte', casa: 'Casa', saude: 'Saúde', beleza: 'Beleza', lazer: 'Lazer', estudo: 'Estudo', outros: 'Outros' };
 const PISTA = [['mercado', /mercado|supermerc|padaria|açougue|feira|hortifr|atacad/], ['comer', /café|lanche|almoço|jantar|restaurante|pizza|ifood|hamb|sorvete|açaí|bar(\s|$)|comida|doce/], ['transp', /uber|99|ônibus|gasolina|combust|posto|estaciona|passagem|pedágio|táxi/], ['saude', /farmácia|remédio|médic|dentista|consulta|exame|drog/], ['beleza', /unha|cabelo|salão|sobrancelha|maquiag|perfume|skincare|creme|shampoo/], ['casa', /aluguel|luz|água|internet|energia|condom|gás|móve|limpeza/], ['estudo', /livro|curso|caderno|escola|faculdade|papelaria/], ['lazer', /cinema|show|viagem|presente|festa|netflix|spotify|jogo|passeio|roupa|sapato/]];

@@ -1,8 +1,8 @@
-import { E, por, tirar, lista, um } from './estado.js?v=3';
-import * as N from './nuvem.js?v=3';
-import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=3';
-import * as G from './grana.js?v=3';
-import * as V from './livros.js?v=3';
+import { E, por, tirar, lista, um } from './estado.js?v=4';
+import * as N from './nuvem.js?v=4';
+import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=4';
+import * as G from './grana.js?v=4';
+import * as V from './livros.js?v=4';
 const $ = i => document.getElementById(i), esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), C = s => s.replace(/^./, c => c.toUpperCase());
 const AR = { pro: 'Profissional', pes: 'Pessoal', esp: 'Espiritual', fin: 'Financeira' };
 const CIR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12.300 2.700 2.700L16 9.700"/></svg>';
@@ -40,11 +40,17 @@ function draw() {
 }
 // Os textos compridos vão para onde há espaço, longe do rosto.
 function encaixa(l) { const o = [], v = [0, 3, 1, 4, 2].filter(i => i < l.length); [...l].sort((a, b) => b.t.length - a.t.length).forEach((c, i) => { o[v[i]] = c; }); return o; }
-// Ideias em volta da foto, ligadas por linha tracejada.
+// Em volta da foto ficam as metas do ano: a última que ela criou sempre aparece, e as outras se revezam a cada dia.
+function frente() {
+  const M = lista('ano').filter(m => !m.ok); if (!M.length) return lista('cab').slice(-5).map(c => ({ ...c, at: 'mv' }));
+  const nova = M.pop(), n = Math.min(4, M.length), i = M.length ? Math.floor(Date.parse(key() + 'T12:00Z') / 864e5) * n % M.length : 0;
+  return [...Array.from({ length: n }, (_, k) => M[(i + k) % M.length]), nova].map(m => ({ ...m, at: 'meta' }));
+}
+// Ligadas a ela por linha tracejada.
 function mapa() {
   const B = $('mapa'); if (tela !== 'hoje' || !B.clientWidth) return;
-  const P = [['r', .05, .19, .34], ['l', .035, .36, .51], ['r', .035, .47, .60], ['l', .035, .66, .81], ['r', .035, .80, .70]], T = encaixa(lista('cab').slice(-5)), foto = N.foto('foto');
-  B.innerHTML = '<svg></svg>' + (foto ? '<img alt="">' : '<div class="ft"><p class="s">Falta você aqui</p><button class="bt" data-foto="foto">Colocar minha foto</button></div>') + T.map((c, i) => `<button class="pi" data-mv="${esc(c.id)}" style="${P[i][0] === 'l' ? 'left' : 'right'}:${P[i][1] * 100}%;top:${P[i][2] * 100}%">${esc(c.t)}</button>`).join('');
+  const P = [['r', .04, .13, .30, 138], ['l', .035, .36, .53, 122], ['r', .035, .46, .61, 102], ['l', .035, .65, .82, 122], ['r', .035, .80, .70, 124]], T = encaixa(frente()), foto = N.foto('foto');
+  B.innerHTML = '<svg></svg>' + (foto ? '<img alt="">' : '<div class="ft"><p class="s">Falta você aqui</p><button class="bt" data-foto="foto">Colocar minha foto</button></div>') + T.map((c, i) => `<button class="pi" data-${c.at}="${esc(c.id)}" style="${P[i][0] === 'l' ? 'left' : 'right'}:${P[i][1] * 100}%;top:${P[i][2] * 100}%;max-width:${P[i][4] * (B.clientWidth > 420 ? 1.3 : B.clientWidth / 393)}px">${esc(c.t)}</button>`).join('');
   if (!foto) return;
   const im = B.querySelector('img'), fios = () => {
     const W = B.clientWidth, H = B.clientHeight, iw = H * (im.naturalWidth / im.naturalHeight || .52), ix = W / 2 - iw * .53; let d = '';
@@ -98,7 +104,8 @@ document.addEventListener('click', async ev => {
   else if ('add' in D) pede('Anotar compromisso', '', 'g', 'Dentista quinta às 15h');
   else if (D.alvo) pede('Alvo da semana', alvo(D.alvo)?.t || '', 's' + D.alvo);
   else if (D.ano) pede('Meta do ano', '', 'a' + D.ano);
-  else if (D.meta) abre(E().ano[D.meta].t, li(`<button class="bt" data-sai>Fechar</button><button class="lk" data-tira="ano" data-i="${D.meta}">Apagar</button>`));
+  else if (D.meta) { const m = E().ano[D.meta]; abre(m.t, `<p>${AR[m.a]}, até dezembro.</p>${li(`<button class="bt" data-semana="${D.meta}">Virar alvo da semana</button><button class="lk" data-tira="ano" data-i="${D.meta}">Apagar a meta</button>`)}`); }
+  else if (D.semana) { const m = E().ano[D.semana]; por('alvo', m.a, { t: m.t, ok: '' }); fim(); }
   else if (D.mem) abre(E().mem[D.mem].t, li(`<button class="bt" data-sai>Fechar</button><button class="lk" data-tira="mem" data-i="${D.mem}">Apagar</button>`));
   else if (D.ev) { const e = E().ev[D.ev]; abre(e.t, `<p>${dizDia(e)}${e.h ? ', às ' + esc(e.h) : ''}</p>${li(`<button class="bt" data-sai>Fechar</button><button class="lk" data-tira="ev" data-i="${D.ev}">${e.rep ? 'Parar de repetir' : 'Apagar'}</button>`)}`); }
   else if (b.id === 'bom') pede('Um dia bom', '', 'm');

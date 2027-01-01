@@ -54,7 +54,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 /* semana */
 #mapa{position:relative;height:min(48dvh,416px);min-height:336px;margin:0 -24px}#mapa img{position:absolute;bottom:0;height:100%;left:50%;translate:-53% 0;max-width:none}
 #mapa>svg{position:absolute;inset:0;width:100%;height:100%;stroke:#2a2727;stroke-width:1;stroke-dasharray:4 4;stroke-linecap:butt}
-#mapa .pi{position:absolute;max-width:38%;min-height:32px;padding:7px 12px;font-size:var(--p);line-height:16px}#mapa .pi::after{content:"";position:absolute;inset:-8px}
+#mapa .pi{position:absolute;text-wrap:balance;min-height:32px;padding:7px 12px;font-size:var(--p);line-height:16px}#mapa .pi::after{content:"";position:absolute;inset:-8px}
 #semana{position:relative;margin:0 -8px;padding-inline:24px}
 .pt{display:flex;gap:8px}.pt i{width:12px;height:12px;border-radius:50%;border:1px solid var(--pilb);background:var(--pil)}.pt .f{background:#E58A95;border-color:#E58A95}.pt .h{outline:1.5px solid var(--tinta);outline-offset:1px}
 .ft{position:absolute;left:50%;top:40%;translate:-50% 0;text-align:center;width:264px;display:grid;gap:16px}

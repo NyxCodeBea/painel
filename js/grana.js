@@ -1,8 +1,8 @@
 // Tela da grana.
-import { E, por, tirar, lista, um } from './estado.js?v=3';
-import { key, mais, sem } from './datas.js?v=3';
-import { R, CAT, lerGasto, lerRecibo, valor, conta, posso, categoria } from './dinheiro.js?v=3';
-import { lerImagem } from './recibo.js?v=3';
+import { E, por, tirar, lista, um } from './estado.js?v=4';
+import { key, mais, sem } from './datas.js?v=4';
+import { R, CAT, lerGasto, lerRecibo, valor, conta, posso, categoria } from './dinheiro.js?v=4';
+import { lerImagem } from './recibo.js?v=4';
 let U, novo = null, tudo = false;
 export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), dm = k => +k.slice(8) + '/' + +k.slice(5, 7);
