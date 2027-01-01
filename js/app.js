@@ -1,11 +1,12 @@
-import { E, por, tirar, lista, um } from './estado.js?v=12';
-import * as N from './nuvem.js?v=12';
-import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=12';
-import * as G from './grana.js?v=12';
-import * as V from './livros.js?v=12';
-import * as M_ from './meses.js?v=12';
-import * as X from './financas.js?v=12';
-import * as F_ from './fin.js?v=12';
+import { E, por, tirar, lista, um } from './estado.js?v=13';
+import * as N from './nuvem.js?v=13';
+import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=13';
+import * as G from './grana.js?v=13';
+import * as V from './livros.js?v=13';
+import * as M_ from './meses.js?v=13';
+import * as X from './financas.js?v=13';
+import * as BN from './banco.js?v=13';
+import * as F_ from './fin.js?v=13';
 const $ = i => document.getElementById(i), esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), C = s => s.replace(/^./, c => c.toUpperCase());
 const AR = { pro: 'Profissional', pes: 'Pessoal', esp: 'Espiritual', fin: 'Financeira' };
 const CIR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12.300 2.700 2.700L16 9.700"/></svg>';
@@ -68,7 +69,7 @@ function ir(v) { if (v !== 'mes') M_.fecha(); if (v !== 'fin') X.zera(); tela = 
 function tranca() { ['revs', 'mcapa', 'mmetas', 'mfotos', 'mais_', 'tmetas', 'ano_', 'agenda', 'alvos', 'apps', 'pas', 'qd', 'cols', 'mem', 'nl', 'nl2', 'lvs', 'livre', 'passo', 'vence', 'gastos', 'onde', 'organiza', 'fi', 'mapa', 'dc', 'nome', 'data', 'nuvem'].forEach(i => { $(i).textContent = ''; }); [...document.querySelectorAll('.eu')].forEach(i => { i.removeAttribute('src'); i.hidden = true; }); if ($('dlg').open) $('dlg').close(); ir('entrar'); }
 
 const abre = (t, h) => { $('dt').textContent = t; $('dc').innerHTML = h; if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0; $('dt').focus({ preventScroll: true }); };
-const UI = { esc, abre, CIR, MAIS, SETA: '<svg class="seta" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>', ir: v => { if ($('dlg').open) $('dlg').close(); ir(v); }, draw: () => draw() }; G.ligar(UI); V.ligar(UI); M_.ligar(UI); X.ligar(UI);
+const UI = { esc, abre, CIR, MAIS, SETA: '<svg class="seta" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>', ir: v => { if ($('dlg').open) $('dlg').close(); ir(v); }, draw: () => draw() }; G.ligar(UI, BN.lembrete); BN.ligar(UI); V.ligar(UI); M_.ligar(UI); X.ligar(UI);
 const li = h => `<div class="li">${h}</div>`, SAI = '<button class="lk" data-sai>Fechar</button>';
 const pede = (t, v, k, p = '') => { abre(t, `<textarea id="fala" aria-label="${esc(t)}" placeholder="${esc(p)}">${esc(v)}</textarea><div class="li"><button class="bt" data-sv="${k}">Guardar</button>${SAI}</div>`); $('fala').focus(); };
 const dizDia = e => e.rep ? (e.rep.length === 7 ? 'Todo dia' : 'Toda semana: ' + e.rep.map(i => LD[i]).join(', ')) : C(quando(e.d));
@@ -95,6 +96,7 @@ $('arqs').onchange = e => { const F = [...e.target.files]; e.target.value = ''; 
 $('fe').onsubmit = async e => { e.preventDefault(); $('erro').textContent = ''; $('bte').disabled = true; $('bte').textContent = 'Entrando...'; try { await N.entrar($('email').value, $('senha').value); $('senha').value = ''; $('email').value = ''; ir('hoje'); } catch (x) { $('erro').textContent = x.message; } $('bte').disabled = false; $('bte').textContent = 'Entrar'; };
 $('esq').onclick = async () => { if (!$('email').value.includes('@')) { $('erro').textContent = 'Escreva o seu e-mail primeiro.'; return; } try { await N.esqueci($('email').value); $('erro').textContent = 'Se essa conta existir, o link chega no e-mail.'; } catch { $('erro').textContent = 'Sem internet agora. Tente de novo.'; } };
 $('arqf').onchange = e => { const F = [...e.target.files]; e.target.value = ''; if (F.length) X.prints(F); };
+$('arqe').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) BN.arquivo(f); };
 $('arqc').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) G.foto(f, reduzir); };
 $('arqj').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) X.arquivo(f); };
 document.addEventListener('change', e => { if (e.target.dataset?.muda) G.muda(e.target); });
@@ -110,7 +112,7 @@ document.addEventListener('click', async ev => {
   else if (D.sok) { por('alvo', D.sok, { ok: E().alvo[D.sok].ok ? '' : sem() }); draw(); }
   else if (D.mok) { por('ano', D.mok, { ok: !E().ano[D.mok].ok }); draw(); }
   else if (D.area) { area = D.area; draw(); }
-  else if (D.g) G.toque(D, b) || X.toque(D, b);
+  else if (D.g) BN.toque(D) || G.toque(D, b) || X.toque(D, b);
   else if (D.b) V.toque(D, b);
   else if (D.m) M_.toque(D, b);
   else if (D.nmes) M_.novaMeta(D.nmes);

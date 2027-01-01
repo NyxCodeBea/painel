@@ -1,6 +1,6 @@
 // Transforma as linhas lidas de um print de fatura em compras. Não grava nada: ela confere antes.
-import { mais } from './datas.js?v=12';
-import * as F from './fin.js?v=12';
+import { mais } from './datas.js?v=13';
+import * as F from './fin.js?v=13';
 const ME = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], pad = n => String(n).padStart(2, '0');
 const DT = /^\W{0,3}(?:(?:dom|seg|ter|qua|qui|sex|s[áa]b)[a-zç-]*[.,]?\s+)?(\d{1,2})\s*(?:de\s+|[\/. -]\s*)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?(?:\s*(?:de|\/|,)?\s*(20\d{2}))?(?![a-zà-ú])/i, DN = /^\W{0,3}(\d{1,2})\/(\d{1,2})(?:\/(20\d{2}|\d{2}))?(?!\d)/;
 const VL = /([-+−–]\s*)?(?:R\s?[$S5]?\s*)?([-+−–]\s*)?(\d{1,3}(?:\.\s?\d{3})+|\d+)\s?,\s?(\d{2})(?!\d)/g;
@@ -97,7 +97,7 @@ export function lerFatura(pags, S, k, f, hoje) {
     const est = VOLTA.test(x.t) || (menos ? x.sn > 0 : x.sn !== 0), [i, n] = est ? [1, 1] : x.par || [1, 1], d = naFatura(k, f, x.d, hoje), base = { t: x.t, v: x.v, d, orig: x.d && x.d !== d ? x.d : '', semdia: !x.d, i, n, est, ja: false, sim: !x.duvida, duvida: x.duvida || '', rec: '' };
     const q = I.findIndex((y, j) => !usados.has(j) && !!y.est === est && (y.prev ? parecido(y.t, x.t) && Math.abs(y.v - x.v) <= y.v * .3 : Math.abs(y.v) === x.v && (y.n || 1) === n && (n === 1 || y.i === i) && (parecido(y.t, x.t) || (x.d && Math.abs(new Date(y.d) - new Date(x.d)) <= 2592e5))));
     if (q >= 0) { usados.add(q); if (I[q].prev) Object.assign(base, { rec: I[q].rec, k: I[q].k }); else Object.assign(base, { ja: true, sim: false }); }
-    const J = /\biof\b/i.test(x.t) ? 'obr2' : /\b(anuidade|tarifa)\b/i.test(x.t) ? 'obr1' : /\b(juros|multa|encargos?)\b/i.test(x.t) ? 'obr0' : '', r = base.rec && F.um(S, 'rec', base.rec); [base.c, base.s] = r ? [r.c || '', r.s || ''] : J ? ['obr', J] : F.adivinha(S, x.t); if (!base.c && x.ca) [base.c, base.s] = x.ca.split('|'); return base;
+    const r = base.rec && F.um(S, 'rec', base.rec); [base.c, base.s] = r ? [r.c || '', r.s || ''] : F.adivinha(S, x.t); if (!base.c && x.ca) [base.c, base.s] = x.ca.split('|'); return base;
   });
   return { itens, total: R.reduce((a, r) => a || r.total, 0), pagos: R.reduce((a, r) => Math.max(a, r.pagos), 0) };
 }

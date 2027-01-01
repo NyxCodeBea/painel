@@ -1,14 +1,14 @@
 // A frente da Grana: o que sobra, anotar, o que vence e as portas para o resto. As outras partes estão em financas.js.
-import { E, por, tirar } from './estado.js?v=12';
-import { key, mais, sem } from './datas.js?v=12';
-import { R, lerGasto, lerRecibo, valor, posso } from './dinheiro.js?v=12';
-import { lerImagem } from './recibo.js?v=12';
-import { ic } from './icones.js?v=12';
-import * as F from './fin.js?v=12';
-import * as N from './nuvem.js?v=12';
+import { E, por, tirar } from './estado.js?v=13';
+import { key, mais, sem } from './datas.js?v=13';
+import { R, lerGasto, lerRecibo, valor, posso } from './dinheiro.js?v=13';
+import { lerImagem } from './recibo.js?v=13';
+import { ic } from './icones.js?v=13';
+import * as F from './fin.js?v=13';
+import * as N from './nuvem.js?v=13';
 let U, f = null, anexo = '';
 const $ = i => document.getElementById(i), L = c => F.L(E(), c), H = key, esc = t => U.esc(t);
-export const ligar = u => { U = u; };
+let extDia = () => false; export const ligar = (u, dia) => { U = u; if (dia) extDia = dia; };
 export const din = c => c ? (c < 0 ? '-' : '') + (Math.abs(c) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '';
 export const val = id => { const s = $(id).value.trim(); return valor(s) * (/^[-−]/.test(s) ? -1 : 1); };
 export const campo = (id, r, v = '', p = '', x = '') => `<label class="cp">${r}<input id="${id}" value="${esc(v)}" placeholder="${p}" autocomplete="off" ${x}></label>`;
@@ -50,12 +50,13 @@ export function desenha() {
   const S = E(), r = F.resumo(S, H()), temRenda = L('rec').some(x => x.tp === 'rec') || r.recR, tem = temRenda || contas().some(c => !c.nova), nova = contas().find(c => c.nova);
   const dia = +H().slice(8); $('livre').innerHTML = tem ? `${grande(r.livre)}<div class="dm" role="img" aria-label="Dia ${dia} de ${r.ult}">${Array.from({ length: r.ult }, (_, i) => `<i class="${i + 1 < dia ? 'p' : i + 1 === dia ? 'h' : ''}"></i>`).join('')}</div><p>${r.livre > 0 ? `Livres até o dia ${r.ult}.<br>São ${R(r.dia)} por dia.` : 'O mês já passou do que entra.'}</p>${r.recP > 0 ? `<p class="no">Conta com ${R(r.recP)} que ainda vão cair. Hoje você tem ${R(r.disp)}.</p>` : ''}${lk('Ver a conta', 'data-g="pag" data-i="numeros"')}` : `<h2 class="r">Quanto tem na conta?</h2><p class="no">Olhe o saldo de hoje no seu banco. Depois vem o salário.</p>${bt('Colocar o saldo', 'data-g="saldo"')}`;
   const falta = [...(tem && !temRenda ? [['renda', 'Coloque o seu salário', 'Quanto cai e em que dias']] : []), ...(tem && nova ? [['saldo', 'Diga quanto tem na conta hoje', 'Para o número de cima ficar certo']] : [])];
+  if (falta.length < 2 && extDia()) falta.unshift(['ext', 'Hora do extrato da semana', 'Leva um minuto']);
   $('passo').innerHTML = falta.map(([a, t, e]) => `<button class="ln" data-g="${a}" ${nova ? `data-i="${nova.id}"` : ''}><span>${t}<em>${e}</em></span>${U.SETA}</button>`).join('');
   const P = F.pendentes(S, mais(10), H()); $('svence').hidden = !P.length; $('vence').innerHTML = P.slice(0, 6).map(linhaEv).join('') + (P.length > 6 ? lk('Ver todos', 'data-g="pag" data-i="calendario"') : '');
   const G = F.linhas(S, r.m + '-01', H(), H()).filter(x => x.st === 'feito'); $('sga').hidden = !G.length; $('gastos').innerHTML = G.slice(0, 5).map(linha).join('') + (G.length > 5 ? lk('Ver todos', 'data-g="pag" data-i="lancamentos"') : '');
   const P_ = (i, t, v, d) => `<button class="ln" data-g="pag" data-i="${i}">${ic(d)}<span>${t}</span>${v ? `<b>${v}</b>` : ''}${U.SETA}</button>`, fixo = L('rec').filter(x => x.tp === 'des' && !x.ate), q = l => l.length ? R(l.reduce((a, x) => a + (x.fr === 'ano' ? Math.round(x.v / 12) : x.fr === 'sem' ? Math.round(x.v * 52 / 12) : x.v), 0)) : '';
   $('onde').innerHTML = P_('contas', 'Contas', contas().length ? R(r.disp) : '', 'carteira') + P_('cartoes', 'Cartões', cartoes().length ? R(cartoes().reduce((a, k) => a + (F.faturas(S, k, H(), F.addM(r.m, 2)).find(x => x.falta > 0)?.falta || 0), 0)) : '', 'cartao') + P_('cofres', 'Cofres', L('cof').length ? R(r.cof) : '', 'pote') + P_('investimentos', 'Investimentos', L('inv').length ? R(r.inv) : '', 'grafico') + P_('dividas', 'Dívidas', L('div').length ? R(r.div) : '', 'papel') + P_('patrimonio', 'Patrimônio', '', 'diamante');
-  const sal = salarios(); $('organiza').innerHTML = `<button class="ln" data-g="renda">${ic('nota')}<span>Salário</span>${sal.length ? `<b>${R(sal.reduce((s, x) => s + x.v, 0))}</b>` : ''}${U.SETA}</button>` + P_('fixas', 'Contas fixas', q(fixo.filter(x => !x.ass)), 'repete') + P_('assinaturas', 'Assinaturas', q(fixo.filter(x => x.ass)), 'tela') + P_('orcamento', 'Orçamento', r.temOrc ? R(r.orcLivre) : '', 'alvo') + P_('calendario', 'Calendário', '', 'agenda') + P_('planejamento', 'Próximos 12 meses', '', 'estrela') + P_('lancamentos', 'Lançamentos', '', 'lista') + P_('relatorios', 'Relatórios', '', 'papel') + P_('ajustes', 'Ajustes da grana', '', 'ajuste');
+  const sal = salarios(); $('organiza').innerHTML = `<button class="ln" data-g="renda">${ic('nota')}<span>Salário</span>${sal.length ? `<b>${R(sal.reduce((s, x) => s + x.v, 0))}</b>` : ''}${U.SETA}</button>` + P_('fixas', 'Contas fixas', q(fixo.filter(x => !x.ass)), 'repete') + P_('assinaturas', 'Assinaturas', q(fixo.filter(x => x.ass)), 'tela') + P_('orcamento', 'Orçamento', r.temOrc ? R(r.orcLivre) : '', 'alvo') + P_('calendario', 'Calendário', '', 'agenda') + P_('planejamento', 'Próximos 12 meses', '', 'estrela') + `<button class="ln" data-g="ext">${ic('troca')}<span>Ler o extrato do banco</span>${U.SETA}</button>` + P_('lancamentos', 'Lançamentos', '', 'lista') + P_('relatorios', 'Relatórios', '', 'papel') + P_('ajustes', 'Ajustes da grana', '', 'ajuste');
 }
 
 // ---------- movimentação ----------
@@ -132,7 +133,7 @@ export function toque(D, b) {
   const a = D.g;
   if (a === 'chip') { b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (b.parentElement.id === 'gtp') { const m = lerForm(); const [c, s] = m.tp === 'tra' ? ['', ''] : F.adivinha(E(), m.t, m.tp); formMov({ ...m, c, s, car: '', con: m.con || contas()[0].id, pg: m.pg || m.d, n: 1, t: ['Gasto', 'Entrada', 'Transferência'].includes(m.t) ? '' : m.t }); } }
   else if (a === 'salva') salva();
-  else if (a === 'ver') { const m = E().mov[D.i]; if (m && !m.del) formMov(m, D.i); }
+  else if (a === 'ver') { const m = E().mov[D.i]; if (m && !m.del) formMov({ ...m, ...F.deBanco(m) }, D.i); }
   else if (a === 'ev') evento(D.i);
   else if (a === 'evc') { const r = E().rec[D.k]; f = { ...r, k: D.i, rid: D.k }; const d = F.itens(E(), F.um(E(), 'car', r.car), F.dm(F.addM(H().slice(0, 7), 13), 31)).find(x => x.k === D.i)?.d; if (!d) return true; f.d = d; U.abre(r.t, `<p>${d > H() ? 'Prevista para' : 'Cobrança de'} ${dt(d).toLowerCase()}, no cartão ${esc(E().car[r.car].t)}.</p>${campo('ev', 'Valor', din(r.v), '0,00', DEC)}${ERRO}${li((d <= H() ? bt('Foi cobrada', 'data-g="cobrada"') : '') + lk('Pular só esta vez', 'data-g="pula"') + lk('Mudar', `data-g="frec" data-i="${esc(D.k)}"`))}`); }
   else if (a === 'cobrada') { const m = { tp: 'des', t: f.t, v: val('ev'), d: f.d, pg: '', con: '', car: f.car, c: f.c || '', s: f.s || '', rec: f.rid, n: 1 }, x = F.confere(E(), m, H()); if (x) return erro(x), true; por('mov', 'r_' + f.k, m); fim(); }

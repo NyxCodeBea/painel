@@ -74,6 +74,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .av{position:relative;display:grid;align-content:space-between;gap:40px;min-height:192px;margin-top:24px;padding:24px;border-radius:24px;background:var(--pil)}.av .r{padding-right:72px;text-wrap:balance;overflow-wrap:anywhere}.fz{position:absolute;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center}.fz svg{width:32px;height:32px}.fz[aria-pressed] svg{stroke:#DB7684;stroke-width:1}.fz[aria-pressed=true] svg{fill:var(--rosa);stroke:none}.fz[aria-pressed=false] .mi{fill:none}
 /* grana: os dias do mês, para ver o quanto falta */
 #livre .bt{margin-top:24px}#livre .no{margin-top:8px}.dm{display:flex;gap:3px;margin:16px 0 16px}.dm i{flex:1;height:16px;border-radius:2px;background:#EFDCDD}.dm .p{background:#D9D3CF;opacity:.5}.dm .h{background:var(--rosaf)}
+.dois .pi:nth-child(3){grid-column:1/-1}.pas+.no{margin-top:8px}.pas{margin:0;padding:0 0 0 24px}.pas li{padding:4px 0}
 .dois{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.dois .pi{justify-content:center;padding:0 4px;white-space:nowrap;text-align:center}
 .pote{flex:none;width:32px;height:48px}
 
