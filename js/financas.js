@@ -18,7 +18,7 @@ const navega = (t, a = 'mes') => `<div class="nv"><button data-g="anda" data-s="
 // Barras: tocar em um mês mostra os valores dele.
 function barras(D, leg) {
   const mx = Math.max(1, ...D.flatMap(d => d.v.map(Math.abs))), neg = D.some(d => d.v.some(x => x < 0)), i = ponto != null && D[ponto] ? ponto : D.findIndex(d => d.at) >= 0 ? D.findIndex(d => d.at) : 0, k = D[i];
-  return `<p class="gl" aria-live="polite"><b>${nm(k.m)}</b>${k.v.map((v, j) => `<span><i class="c${j}"></i>${leg[j]} ${R(v)}</span>`).join('')}</p><div class="gb ${neg ? 'ng' : ''}">${D.map((d, n) => `<button data-g="ponto" data-i="${n}" aria-pressed="${n === i}" aria-label="${nm(d.m)}: ${d.v.map((v, j) => leg[j] + ' ' + R(v)).join(', ')}"><span>${d.v.map((v, j) => `<i class="c${j} ${v < 0 ? 'n' : ''}" style="height:${v ? Math.max(2, Math.abs(v) / mx * 100) : 0}%"></i>`).join('')}</span><em>${mc(d.m)[0]}</em></button>`).join('')}</div>`;
+  return `<div class="${leg.length < 2 ? 'so' : ''}"><p class="gl" aria-live="polite"><b>${nm(k.m)}</b>${k.v.map((v, j) => `<span><i class="c${j}"></i>${leg[j]} ${R(v)}</span>`).join('')}</p><div class="gb ${neg ? 'ng' : ''}">${D.map((d, n) => `<button data-g="ponto" data-i="${n}" aria-pressed="${n === i}" aria-label="${nm(d.m)}: ${d.v.map((v, j) => leg[j] + ' ' + R(v)).join(', ')}"><span>${d.v.map((v, j) => `<i class="c${j} ${v < 0 ? 'n' : ''}" style="height:${v ? Math.max(2, Math.abs(v) / mx * 100) : 0}%"></i>`).join('')}</span><em>${mc(d.m)[0]}</em></button>`).join('')}</div></div>`;
 }
 
 const TELAS = {
