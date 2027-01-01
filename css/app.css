@@ -158,3 +158,11 @@ dialog{inset:0;margin:auto;width:480px;height:max-content;max-height:calc(100dvh
 .fx em{display:flex;align-items:center;justify-content:center;gap:2px;height:16px;font-size:var(--p);line-height:16px;color:var(--rosaf)}.fx .ic{width:16px;height:16px;stroke-width:1.8}.fx .pa span{color:var(--cinza)}.fx .pa em{opacity:.5}
 #fdl .ic{color:var(--rosaf)}
 .fx em{height:20px}.fx .ic:only-child{width:20px;height:20px;stroke-width:1.6}
+/* roleta dos restaurantes */
+#rest .w{max-width:560px}.rsr{position:relative;max-width:384px;margin:32px auto 0;padding-top:16px}.rsd{display:block;width:100%;stroke:none;border-radius:50%;box-shadow:0 8px 32px #5a3a3a1f;will-change:transform}.rsd path{stroke:#fff;stroke-width:2}.rsd text{font-family:var(--serif);fill:var(--rosaf)}.rsf{fill:var(--rosa)}
+.rsp{position:absolute;z-index:1;top:0;left:50%;width:40px;height:40px;margin-left:-20px;fill:var(--tinta);stroke:#fff;stroke-width:1.5}.rsn{min-height:24px;margin:24px 0 16px;text-align:center;color:var(--cinza)}
+.rsm .rsd{flex:none;width:72px;height:72px;box-shadow:none}.rsm>span{flex:1}
+.rsh{font:400 var(--t)/40px Mao,cursive;color:var(--rosaf);margin-top:16px}.rsg{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;margin-top:16px}
+.rsq{display:grid;grid-template-columns:1fr 1fr;gap:24px 16px;margin-top:16px}.rsc{display:block;align-self:start;overflow-wrap:anywhere}.rsc i{display:grid;place-items:center;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--pil);font:400 var(--g)/80px var(--serif);color:var(--rosaf);margin-bottom:8px}.rsc .es5 i{display:block;background:none;border-radius:0;margin:0;aspect-ratio:auto}.rsc img{width:100%;height:100%;object-fit:cover}.rsc b{display:block;font-weight:500}.rsc em{display:block;color:var(--cinza);font-size:var(--p);line-height:16px;margin-top:4px}
+.rsa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:136px;margin-top:16px;border:1px dashed var(--pilb);border-radius:16px;color:var(--cinza)}.rsa svg{width:24px;height:24px;color:var(--tinta)}
+.fst svg{stroke:none}
