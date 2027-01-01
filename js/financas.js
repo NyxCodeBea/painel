@@ -1,13 +1,13 @@
 // As partes da grana que ficam uma tela para dentro: contas, cartões, cofres, dívidas, orçamento, planos e relatórios.
-import { E, por, tirar } from './estado.js?v=11';
-import { key, mais } from './datas.js?v=11';
-import { R } from './dinheiro.js?v=11';
-import { ic, CORES, ESCOLHA } from './icones.js?v=11';
-import * as F from './fin.js?v=11';
-import * as G from './grana.js?v=11';
-import * as N from './nuvem.js?v=11';
-import { lerFatura, paraMov, naFatura } from './fatura.js?v=11';
-import { lerPrints } from './recibo.js?v=11';
+import { E, por, tirar } from './estado.js?v=12';
+import { key, mais } from './datas.js?v=12';
+import { R } from './dinheiro.js?v=12';
+import { ic, CORES, ESCOLHA } from './icones.js?v=12';
+import * as F from './fin.js?v=12';
+import * as G from './grana.js?v=12';
+import * as N from './nuvem.js?v=12';
+import { lerFatura, paraMov, naFatura } from './fatura.js?v=12';
+import { lerPrints } from './recibo.js?v=12';
 const { din, val, campo, sel, chips, marcado, DEC, INT, ERRO, erro, fim, dt, linha, linhaEv, opCon, opCat, grande } = G;
 let U, pilha = [], ed = null, quer = 60, mesV = '', diaV = '', fil = {}, per = 'mes', ponto = null, copias = null;
 export const ligar = u => { U = u; };

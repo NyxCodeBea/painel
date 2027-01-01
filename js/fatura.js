@@ -1,6 +1,6 @@
 // Transforma as linhas lidas de um print de fatura em compras. Não grava nada: ela confere antes.
-import { mais } from './datas.js?v=11';
-import * as F from './fin.js?v=11';
+import { mais } from './datas.js?v=12';
+import * as F from './fin.js?v=12';
 const ME = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], pad = n => String(n).padStart(2, '0');
 const DT = /^\W{0,3}(?:(?:dom|seg|ter|qua|qui|sex|s[áa]b)[a-zç-]*[.,]?\s+)?(\d{1,2})\s*(?:de\s+|[\/. -]\s*)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?(?:\s*(?:de|\/|,)?\s*(20\d{2}))?(?![a-zà-ú])/i, DN = /^\W{0,3}(\d{1,2})\/(\d{1,2})(?:\/(20\d{2}|\d{2}))?(?!\d)/;
 const VL = /([-+−–]\s*)?(?:R\s?[$S5]?\s*)?([-+−–]\s*)?(\d{1,3}(?:\.\s?\d{3})+|\d+)\s?,\s?(\d{2})(?!\d)/g;
@@ -22,6 +22,7 @@ const valorDe = l => { const a = [...l.matchAll(VL)]; if (!a.length) return null
 const DF = /(?:^|\s)(\d{1,2})\s*(?:de\s+|[\/ -]\s*)(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?(?:\s*(?:de|\/)?\s*(20\d{2}))?\W*$/i, DB = /(?:^|\s)(\d{1,2})\/(\d{1,2})(?:\/(20\d{2}|\d{2}))?\W*$/;
 function dataNoFim(l, fim) { let m = l.match(DF); if (m) return [ano(+m[1], ME.indexOf(m[2].toLowerCase()) + 1, m[3], fim), l.slice(0, m.index)]; m = l.match(DB); if (m && !/\(\s*$/.test(l.slice(0, m.index + 1)) && +m[2] <= 12) { const d = ano(+m[1], +m[2], m[3], fim); if (d) return [d, l.slice(0, m.index)]; } return ['', l]; }
 const ABAS = /^\W*(?:(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?\s*[\/ ]?\s*(?:20)?\d{2}\W*)+$/i; // "Nov 26  Dez 26  Jan 27"
+const MESES = /(?:^|\s)(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?[\/ ]\s?(?:20)?\d{2}(?=\s|$)/gi; // dois meses na mesma linha são as abas, mesmo com uma borrada
 
 // O Inter escreve a categoria, o valor embaixo e só depois a loja.
 const CATB = { compras: '', pagamentos: '', outros: '', servicos: '', restaurante: 'ali|ali1', restaurantes: 'ali|ali1', alimentacao: 'ali|', supermercado: 'ali|ali0', supermercados: 'ali|ali0', mercado: 'ali|ali0', transporte: 'tra|', transportes: 'tra|', combustivel: 'tra|tra1', saude: 'sau|', drogaria: 'sau|sau0', farmacia: 'sau|sau0', farmacias: 'sau|sau0', lazer: 'laz|', entretenimento: 'laz|', viagem: 'laz|laz1', viagens: 'laz|laz1', educacao: 'edu|', vestuario: 'ves|', moradia: 'mor|', casa: 'mor|', construcao: 'mor|', telefonia: 'mor|mor4', beleza: 'bel|', pets: 'pet|', pet: 'pet|', assinaturas: 'ass|', doacoes: 'fe|fe1' };
@@ -45,7 +46,7 @@ function paginaInter(P) {
 function pagina(L, fim, hoje) {
   const P = []; let total = 0, pagos = 0, esperaTotal = 0;
   for (const bruta of L) {
-    const l = bruta.trim().replace(/(^|\s)[Oo](\d)(?=\s|\/)/g, '$10$2'); if (!l) continue; if (ABAS.test(l)) { P.push({ k: 'nada' }); continue; }
+    const l = bruta.trim().replace(/(^|\s)[Oo](\d)(?=\s|\/)/g, '$10$2'); if (!l) continue; if (ABAS.test(l) || (l.match(MESES) || []).length > 1) { P.push({ k: 'nada' }); continue; }
     let [d, resto] = dataDe(l, fim, hoje), x = valorDe(resto), txt = x ? x.antes : resto, lado = '', rabo = x ? x.depois : '';
     if (!d && x) { [lado, rabo] = dataNoFim(rabo, fim); d = lado; } else if (!d && !x && /\s{2}/.test(resto)) { const [e, s] = dataNoFim(resto, fim); if (e && letras(s) >= 3) { lado = d = e; resto = txt = s; } }
     if (PAGO.test(resto)) { if (x) pagos++; P.push({ k: 'pago', x }); continue; }
