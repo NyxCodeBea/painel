@@ -1,11 +1,11 @@
 // A frente da Grana: o que sobra, anotar, o que vence e as portas para o resto. As outras partes estão em financas.js.
-import { E, por, tirar } from './estado.js?v=9';
-import { key, mais, sem } from './datas.js?v=9';
-import { R, lerGasto, lerRecibo, valor, posso } from './dinheiro.js?v=9';
-import { lerImagem } from './recibo.js?v=9';
-import { ic } from './icones.js?v=9';
-import * as F from './fin.js?v=9';
-import * as N from './nuvem.js?v=9';
+import { E, por, tirar } from './estado.js?v=10';
+import { key, mais, sem } from './datas.js?v=10';
+import { R, lerGasto, lerRecibo, valor, posso } from './dinheiro.js?v=10';
+import { lerImagem } from './recibo.js?v=10';
+import { ic } from './icones.js?v=10';
+import * as F from './fin.js?v=10';
+import * as N from './nuvem.js?v=10';
 let U, f = null, anexo = '';
 const $ = i => document.getElementById(i), L = c => F.L(E(), c), H = key, esc = t => U.esc(t);
 export const ligar = u => { U = u; };

@@ -13,7 +13,7 @@ export async function lerImagem(arq, andamento) {
 function clarear(c) { const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height), p = d.data; let s = 0; for (let i = 0; i < p.length; i += 4) { const g = (p[i] * 77 + p[i + 1] * 150 + p[i + 2] * 29) >> 8; p[i] = p[i + 1] = p[i + 2] = g; s += g; } if (s / (p.length / 4) < 110) for (let i = 0; i < p.length; i += 4) p[i] = p[i + 1] = p[i + 2] = 255 - p[i]; x.putImageData(d, 0, 0); } // tela escura vira clara
 export function linhasDe(W) {
   const o = []; for (const w of W.slice().sort((a, b) => (a.y0 + a.y1) - (b.y0 + b.y1))) { const m = (w.y0 + w.y1) / 2, h = w.y1 - w.y0, l = o.slice(-3).find(l => Math.abs(l.m - m) < Math.max(l.h, h) * .5); if (l) { l.w.push(w); l.m = l.w.reduce((a, x) => a + (x.y0 + x.y1) / 2, 0) / l.w.length; l.h = Math.max(l.h, h); } else o.push({ m, h, w: [w] }); }
-  return o.sort((a, b) => a.m - b.m).map(l => l.w.sort((a, b) => a.x0 - b.x0).map(w => w.t).join(' '));
+  return o.sort((a, b) => a.m - b.m).map(l => l.w.sort((a, b) => a.x0 - b.x0).reduce((s, w, i, A) => s + (i ? w.x0 - A[i - 1].x1 > l.h * .6 ? '  ' : ' ' : '') + w.t, '')); // dois espaços marcam um vão entre colunas
 }
 export async function lerPrints(arqs, andamento) {
   const { default: T } = await import('../leitor/tesseract.esm.min.js'), P = []; let feito = 0, tot = arqs.length;
