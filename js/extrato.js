@@ -1,7 +1,7 @@
 // Lê o extrato do banco em CSV e compara com o que já está anotado. Não grava nada: ela confere antes.
-import { key, mais } from './datas.js?v=14';
-import * as F from './fin.js?v=14';
-import { parecido } from './fatura.js?v=14';
+import { key, mais } from './datas.js?v=15';
+import * as F from './fin.js?v=15';
+import { parecido } from './fatura.js?v=15';
 const pad = n => String(n).padStart(2, '0'), cru = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 // ---------- abrir o arquivo ----------
 // Banco costuma gravar em dois jeitos de acento. Devolve '' quando é PDF ou Excel.
@@ -74,7 +74,7 @@ export function comparar(r, S, con, hoje = key()) {
   }
   for (const x of itens) if (!x.ja && !x.nota) {
     const sn = Math.sign(x.v), v = Math.abs(x.v), sal = sn > 0 && /salario|vencimento|provento|folha|remuneracao (de )?pag/.test(x.n), fatu = sn < 0 && CARTAO.test(x.n), K = F.L(S, 'car').filter(k => !k.arq);
-    const p = P.filter(p => !pu.has(p.id) && p.sn === sn && dist(p.d, x.d) <= (sal || fatu ? 10 : 5) && (p.tipo === 'fat' ? fatu || p.v === v : p.v === v ? true : p.tipo !== 'div' && Math.abs(p.v - v) <= p.v * .3 && (parecido(p.t, x.t) || (sal && p.c === 'sal')))).sort((a, b) => (b.v === v) - (a.v === v) || dist(a.d, x.d) - dist(b.d, x.d))[0];
+    const p = P.filter(p => !pu.has(p.id) && p.sn === sn && dist(p.d, x.d) <= (sal || fatu ? 10 : 5) && (p.tipo === 'fat' ? fatu || p.v === v : p.v === v ? true : p.ab ? parecido(p.t, x.t) || (p.c && F.adivinha(S, x.t, x.tp).join() === [p.c, p.s || ''].join()) : p.tipo !== 'div' && Math.abs(p.v - v) <= p.v * .3 && (parecido(p.t, x.t) || (sal && p.c === 'sal')))).sort((a, b) => (b.v === v) - (a.v === v) || dist(a.d, x.d) - dist(b.d, x.d))[0];
     if (p) { pu.add(p.id); x.pend = p; x.t0 = x.t; if (p.tipo === 'fat') { x.tp = 'fat'; x.car = p.car; } else if (p.tipo === 'div') x.tp = 'amo'; x.t = p.t; x.c = p.c || ''; x.s = p.s || ''; continue; }
     if (fatu && K.length) { x.tp = 'fat'; x.car = (K.find(k => x.n.includes(cru(k.t))) || K[0]).id; x.t = 'Fatura ' + S.car[x.car].t; continue; }
     const igual = M.filter(m => m.xt && Math.sign(F.efeito(m, m.tp === 'tra' && sn > 0 ? m.dst : m.con)) === sn && ['des', 'rec', 'tra'].includes(m.tp) && (m.xn || cru(m.t)) === cru(x.t)).pop(); // aprende com o extrato anterior

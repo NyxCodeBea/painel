@@ -1,6 +1,6 @@
 // Motor das finanças: recebe os dados e a data, devolve as contas. Não grava nada e não conhece a tela.
 // Valores em centavos inteiros. Previsto é calculado na hora; só vira movimentação quando ela confirma.
-import { key, mais } from './datas.js?v=14';
+import { key, mais } from './datas.js?v=15';
 const pad = n => String(n).padStart(2, '0');
 export const mesDe = d => d.slice(0, 7);
 export const addM = (m, n) => { const t = +m.slice(0, 4) * 12 + +m.slice(5, 7) - 1 + n; return `${Math.floor(t / 12)}-${pad(t % 12 + 1)}`; };
@@ -38,7 +38,7 @@ export function cats(S) {
 export const nomeCat = (S, c, s) => { const k = cats(S)[c]; if (!k) return 'Sem categoria'; const u = s && k.s.find(x => x.id === s); return u ? u.t : k.t; };
 export const usada = (S, c, s) => ['mov', 'rec'].some(k => L(S, k).some(x => s ? x.s === s : x.c === c)) || (!s && !!vivo(S, 'orc', c));
 const PISTA = [['ali', 0, /mercado|supermerc|padaria|açougue|feira|hortifr|atacad/], ['ali', 2, /ifood|delivery|rappi/], ['ali', 1, /café|fogão|grill|burger|sushi|churrasc|lanche|almoço|jantar|restaurante|pizza|hamb|sorvete|açaí|bar(\s|$)|comida|doce/], ['tra', 0, /uber|(^|\s)99(\s|$)|táxi/], ['tra', 1, /gasolina|combust|posto|etanol/], ['tra', 2, /ônibus|passagem/], ['tra', 3, /estaciona|pedágio/],
-  ['sau', 0, /farmácia|farmais|remédio|drog/], ['sau', 1, /médic|dentista|consulta/], ['sau', 2, /exame/], ['bel', 1, /unha|manicure/], ['bel', 0, /cabelo|salão|shampoo/], ['bel', 2, /skincare|creme|pele|sobrancelha|maquiag|perfume/], ['mor', 0, /aluguel/], ['mor', 2, /(^|\s)luz(\s|$)|energia/], ['mor', 3, /água/], ['mor', 4, /internet|wi-?fi/], ['mor', 1, /condom/], ['mor', 5, /(^|\s)gás(\s|$)/], ['mor', 6, /limpeza|móve/],
+  ['sau', 0, /farmácia|farmais|remédio|drog/], ['sau', 1, /médic|dentista|consulta/], ['sau', 2, /exame/], ['bel', 1, /unha|manicure/], ['bel', 0, /cabelo|salão|shampoo/], ['bel', 2, /skincare|creme|pele|sobrancelha|maquiag|perfume/], ['mor', 0, /aluguel/], ['mor', 2, /(^|\s)luz(\s|$)|energia|cpfl|enel|energisa|cemig/], ['mor', 3, /água|semae|sabesp|saneamento/], ['mor', 4, /internet|wi-?fi/], ['mor', 1, /condom/], ['mor', 5, /(^|\s)gás(\s|$)/], ['mor', 6, /limpeza|móve/],
   ['ass', 0, /netflix|disney|hbo|prime|globoplay|youtub/], ['ass', 2, /google one|google\W?play|icloud|apple\.com|cloudflare/], ['ass', 1, /spotify|deezer/], ['ass', 3, /claude|chatgpt|gemini/], ['esp', 1, /muay/], ['esp', 0, /academia/], ['edu', 1, /livro/], ['edu', 0, /curso|faculdade|escola/], ['edu', 2, /caderno|papelaria/], ['ves', 0, /roupa|blusa|calça|vestido|camis/], ['ves', 1, /sapato|tênis|sandália/], ['fam', 0, /presente/], ['pet', 0, /ração|petshop|pet shop/], ['pet', 1, /veterin/], ['tec', 0, /celular|notebook|fone/], ['fe', 0, /vela|terreiro|guias/], ['fe', 1, /doação|dízimo/], ['laz', 1, /viagem|hotel/], ['laz', 2, /cinema|show/], ['laz', 0, /festa|passeio|jogo/], ['obr', 2, /imposto|ipva|iptu/], ['obr', 3, /(^|\s)multas?(\s|$)/]];
 // Encargo de banco tem palavra própria, e vem antes de tudo para "IOF imposto" não virar imposto.
 export const encargo = t => { t = semAc(t.toLowerCase()); return /\biof\b/.test(t) ? 'ban2' : /anuidade/.test(t) ? 'ban3' : /cheque especial|limite (da conta|utiliz)|adiantamento (a )?deposit/.test(t) && !/juros/.test(t) ? 'ban4' : /\bjuros\b|\bmora\b|encargos?\b|multa.*(atraso|fatura|contrat)/.test(t) ? 'ban1' : /\btarifas?\b|^tar\b|cesta (de )?serv|pacote (de )?serv|mensalidade.*(pacote|conta|cesta)|manuten\w* (da |de )?conta/.test(t) ? 'ban0' : ''; };
@@ -70,6 +70,9 @@ function ocorre(S, r, ate) {
   return o;
 }
 
+// Valor variável (água, luz): vale o que ela colocou para aquele mês; sem ele, o último pago; sem nada, zero. ab = ainda em aberto.
+export const valorRec = (S, r, c) => { if (!r.va) return { v: r.v }; if (c && r.vv?.[c]) return { v: r.vv[c] }; const u = L(S, 'mov').filter(m => m.rec === r.id).sort((a, b) => a.d < b.d ? -1 : 1).pop(); return { v: u ? u.v : r.v || 0, ab: 1 }; };
+
 // ---------- cartões ----------
 // Compra no dia do fechamento já vai para a próxima. A fatura leva o nome do mês em que vence.
 export const faturaDe = (k, d) => { const m = mesDe(d), f = d >= dm(m, k.fe) ? addM(m, 1) : m; return k.ve > k.fe ? f : addM(f, 1); };
@@ -82,7 +85,7 @@ function itens_(S, k, ate) {
     if (m.tp === 'des') { const n = m.n || 1, P = parcelas(m.v, n), f = faturaDe(k, m.d), i0 = (m.pi || 1) - 1; for (let i = i0; i < n; i++) o.push({ id: m.id, ts: m.ts, t: m.t, v: P[i], d: dm(addM(mesDe(m.d), i - i0), +m.d.slice(8)), f: addM(f, i - i0), c: m.c, s: m.s, i: i + 1, n }); }
     if (m.tp === 'est') o.push({ id: m.id, ts: m.ts, t: m.t, v: -m.v, d: m.d, f: faturaDe(k, m.d), c: m.c, s: m.s, i: 1, n: 1, est: 1 });
   }
-  for (const r of L(S, 'rec')) if (r.car === k.id && r.tp === 'des') for (const x of ocorre(S, r, ate)) o.push({ rec: r.id, k: x.c, t: r.t, v: r.v, d: x.d, f: faturaDe(k, x.d), c: r.c, s: r.s, i: 1, n: 1, prev: 1 });
+  for (const r of L(S, 'rec')) if (r.car === k.id && r.tp === 'des') for (const x of ocorre(S, r, ate)) o.push({ rec: r.id, k: x.c, t: r.t, ...valorRec(S, r, x.c), d: x.d, f: faturaDe(k, x.d), c: r.c, s: r.s, i: 1, n: 1, prev: 1 });
   return o;
 }
 export function fatura(S, k, f, hoje = key(), I = itens(S, k, dm(f, 31))) {
@@ -125,7 +128,7 @@ export const pendentes = (S, ate, hoje = key()) => memo('p' + ate + hoje, () => 
 function pend_(S, ate, hoje) {
   const o = [], p = (id, tipo, d, t, v, sn, x = {}) => { if (d <= ate) o.push({ id, tipo, d, t, v, sn, at: d < hoje, ...x }); };
   for (const m of L(S, 'mov')) if (!m.pg && !m.car) p(m.id, 'mov', m.ve || m.d, m.t, m.v, m.tp === 'rec' ? 1 : m.tp === 'tra' ? 0 : -1, { c: m.c, s: m.s, con: m.con });
-  for (const r of L(S, 'rec')) if (!r.car) for (const x of ocorre(S, r, ate)) p('r_' + x.c, 'rec', x.d, r.t, r.v, r.tp === 'rec' ? 1 : -1, { c: r.c, s: r.s, con: r.con, rec: r.id, k: x.c, ass: r.ass });
+  for (const r of L(S, 'rec')) if (!r.car) for (const x of ocorre(S, r, ate)) p('r_' + x.c, 'rec', x.d, r.t, valorRec(S, r, x.c).v, r.tp === 'rec' ? 1 : -1, { ab: valorRec(S, r, x.c).ab, c: r.c, s: r.s, con: r.con, rec: r.id, k: x.c, ass: r.ass });
   for (const k of L(S, 'car')) for (const f of faturas(S, k, hoje, mesDe(ate))) if (f.falta > 0) p(`f_${k.id}_${f.f}`, 'fat', f.ve, 'Fatura ' + k.t, f.falta, -1, { car: k.id, f: f.f, con: k.con });
   for (const d of L(S, 'div')) for (const x of aPagar(S, d)) p(x.c, 'div', x.d, `${d.t}, ${x.i} de ${d.n}`, x.v, -1, { div: d.id, pr: x.pr, ju: x.ju, con: d.con, c: 'ban', s: 'ban1' });
   return o.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.t < b.t ? -1 : 1);
@@ -141,10 +144,10 @@ export function linhas(S, de, ate, hoje = key()) {
     p(m.tp === 'rec' ? { ...b, re: m.v } : m.tp === 'des' ? { ...b, de: m.v } : m.tp === 'est' ? { ...b, de: -m.v } : m.tp === 'ren' ? { ...b, c: 'ren', re: m.v } : m.tp === 'amo' ? { ...b, c: 'ban', s: 'ban1', de: m.ju || 0 } : b);
   }
   for (const k of L(S, 'car')) {
-    for (const x of itens(S, k, ate)) p({ id: x.id, ts: x.ts, rec: x.rec, k: x.k, mt: x.est ? 'est' : 'des', d: x.d, t: x.t + (x.n > 1 ? ` ${x.i}/${x.n}` : ''), v: Math.abs(x.v), c: x.c || '', s: x.s || '', con: '', car: k.id, st: x.prev || x.d > hoje ? 'previsto' : 'feito', de: x.v });
+    for (const x of itens(S, k, ate)) p({ id: x.id, ts: x.ts, rec: x.rec, ab: x.ab, k: x.k, mt: x.est ? 'est' : 'des', d: x.d, t: x.t + (x.n > 1 ? ` ${x.i}/${x.n}` : ''), v: Math.abs(x.v), c: x.c || '', s: x.s || '', con: '', car: k.id, st: x.prev || x.d > hoje ? 'previsto' : 'feito', de: x.v });
     for (const a of L(S, 'faj')) if (a.car === k.id) { const f = fatura(S, k, a.fm, hoje); if (f.dif) p({ mt: 'aju', d: f.fe, t: 'Diferença da fatura ' + k.t, v: Math.abs(f.dif), c: '', s: '', con: '', car: k.id, st: f.fe > hoje ? 'previsto' : 'feito', de: f.dif }); }
   }
-  for (const e of pendentes(S, ate, hoje)) if (e.tipo !== 'mov') p({ ev: e.id, mt: e.tipo === 'fat' ? 'fat' : e.tipo === 'div' ? 'amo' : e.sn > 0 ? 'rec' : 'des', d: e.d, t: e.t, v: e.v, c: e.c || '', s: e.s || '', con: e.con || '', car: e.car || '', st: e.at ? 'atrasado' : 'previsto', re: e.tipo === 'rec' && e.sn > 0 ? e.v : 0, de: e.tipo === 'div' ? e.ju : e.tipo === 'rec' && e.sn < 0 ? e.v : 0 });
+  for (const e of pendentes(S, ate, hoje)) if (e.tipo !== 'mov') p({ ev: e.id, ab: e.ab, mt: e.tipo === 'fat' ? 'fat' : e.tipo === 'div' ? 'amo' : e.sn > 0 ? 'rec' : 'des', d: e.d, t: e.t, v: e.v, c: e.c || '', s: e.s || '', con: e.con || '', car: e.car || '', st: e.at ? 'atrasado' : 'previsto', re: e.tipo === 'rec' && e.sn > 0 ? e.v : 0, de: e.tipo === 'div' ? e.ju : e.tipo === 'rec' && e.sn < 0 ? e.v : 0 });
   return o.sort((a, b) => a.d > b.d ? -1 : a.d < b.d ? 1 : (b.ts || 0) - (a.ts || 0) || ((a.id || a.ev || '') > (b.id || b.ev || '') ? -1 : 1)); // no mesmo dia, o anotado por último vem primeiro
 }
 export const filtra = (l, f) => l.filter(x => (!f.tp || x.mt === f.tp) && (!f.con || x.con === f.con || x.dst === f.con) && (!f.car || x.car === f.car) && (!f.c || (f.c === '-' ? !x.c && (x.de || x.re) : x.c === f.c)) && (!f.s || x.s === f.s) && (!f.st || x.st === f.st) && (!f.q || x.t?.toLowerCase().includes(f.q.toLowerCase())));

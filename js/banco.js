@@ -1,10 +1,10 @@
 // Duas coisas rápidas da grana: o extrato do domingo e o dinheiro da pizzaria.
-import { E, por, tirar } from './estado.js?v=14';
-import { key, mais } from './datas.js?v=14';
-import { R } from './dinheiro.js?v=14';
-import * as F from './fin.js?v=14';
-import * as G from './grana.js?v=14';
-import { texto, ler, comparar, virar } from './extrato.js?v=14';
+import { E, por, tirar } from './estado.js?v=15';
+import { key, mais } from './datas.js?v=15';
+import { R } from './dinheiro.js?v=15';
+import * as F from './fin.js?v=15';
+import * as G from './grana.js?v=15';
+import { texto, ler, comparar, virar } from './extrato.js?v=15';
 const { campo, sel, chips, marcado, val, din, DEC, ERRO, erro, fim, dt, opCat } = G, $ = i => document.getElementById(i), H = key, L = c => F.L(E(), c);
 const bt = (t, a) => `<button class="bt" ${a}>${t}</button>`, lk = (t, a) => `<button class="lk" ${a}>${t}</button>`, li = h => `<div class="li">${h}</div>`;
 const INI = '2027-01-01'; // pedido dela: dezembro não conta
@@ -54,7 +54,7 @@ const grava = (c, id, d) => { antes.push([c, id, E()[c][id] ? { ...E()[c][id] } 
 function fatura(y, con) {
   const k = F.um(E(), 'car', y.car), v = Math.abs(y.v), T = F.faturas(E(), k, H()), alvo = y.pend?.f || (T.filter(f => f.falta > 0).sort((a, b) => Math.abs(new Date(a.ve) - new Date(y.d)) - Math.abs(new Date(b.ve) - new Date(y.d)))[0]?.f) || F.mesDe(y.d), f = F.fatura(E(), k, alvo, H());
   if (v > f.falta) grava('faj', `${k.id}_${alvo}`, { car: k.id, fm: alvo, v: f.pago + v });
-  for (const i of f.it) if (i.prev && i.d <= y.d) { const r = E().rec[i.rec]; grava('mov', 'r_' + i.k, { tp: 'des', t: r.t, v: i.v, d: i.d, pg: '', car: k.id, con: '', c: r.c || '', s: r.s || '', rec: i.rec, n: 1 }); }
+  for (const i of f.it) if (i.prev && i.v > 0 && i.d <= y.d) { const r = E().rec[i.rec]; grava('mov', 'r_' + i.k, { tp: 'des', t: r.t, v: i.v, d: i.d, pg: '', car: k.id, con: '', c: r.c || '', s: r.s || '', rec: i.rec, n: 1 }); }
   const b = `f_${k.id}_${alvo}_`; grava('mov', b + Object.keys(E().mov).filter(i => i.startsWith(b)).length, { tp: 'fat', t: 'Fatura ' + k.t, v, d: y.d, pg: y.d, con, car: k.id, fm: alvo, xt: y.xt });
 }
 function guarda() {
