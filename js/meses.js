@@ -1,12 +1,12 @@
 // O ano em revistas: cada mês tem capa, metas, fotos e lembranças próprias. Tudo é separado pela data,
 // então a virada do mês acontece sozinha e o mês que passou continua guardado.
-import { E, por, tirar, lista, um } from './estado.js?v=21';
-import { key } from './datas.js?v=21';
-import { R } from './dinheiro.js?v=21';
-import { gastou } from './grana.js?v=21';
-import * as N from './nuvem.js?v=21';
-import * as DS from './desejos.js?v=21';
-import * as V from './livros.js?v=21';
+import { E, por, tirar, lista, um } from './estado.js?v=22';
+import { key } from './datas.js?v=22';
+import { R } from './dinheiro.js?v=22';
+import { gastou } from './grana.js?v=22';
+import * as N from './nuvem.js?v=22';
+import * as DS from './desejos.js?v=22';
+import * as V from './livros.js?v=22';
 let U, aberto = '', vendo = ''; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), PAG = 100, FOTOS = 5;
 export const agora = () => key().slice(0, 7);
