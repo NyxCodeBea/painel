@@ -1,8 +1,8 @@
 // A semana dela: o que quer resolver, dito de uma vez, e o fechamento no fim de semana.
-import { E, por, tirar, lista, um } from './estado.js?v=24';
-import { key, mais, sem, wd, ler, LD } from './datas.js?v=24';
-import * as G from './grana.js?v=24';
-import * as DS from './desejos.js?v=24';
+import { E, por, tirar, lista, um } from './estado.js?v=25';
+import { key, mais, sem, wd, ler, LD } from './datas.js?v=25';
+import * as G from './grana.js?v=25';
+import * as DS from './desejos.js?v=25';
 let U, alvo, AR, ed = null, fechando = false, dito = '', quando = '', passos = {}; export const ligar = (u, a, ar) => { U = u; alvo = a; AR = ar; };
 const $ = i => document.getElementById(i), C = s => s.replace(/^./, c => c.toUpperCase());
 const fds = () => [0, 6].includes(wd(key())), prox = () => mais(7, sem()), fechou = () => um('fechou', '') === sem();
@@ -29,7 +29,7 @@ function proximos(w) { guardaPassos(); const D = semPasso(w); $('pps').innerHTML
 export const separa = t => t.split(/[\n;]+|,\s+|\.\s+|\s+e\s+(?=(?:tamb[ée]m\s+)?[a-zà-ú]{2,}(?:ar|er|ir|or)(?:\s|$))/i).map(s => s.trim().replace(/^[-•*\d.)\s]*(?=\D)/, '').replace(/^((e|eu|também|depois|aí|então|quero|queria|preciso|tenho que|vou)\s+)+/i, '').replace(/[\s.,]+$/, '')).filter(s => s.length > 1).slice(0, 20).map(C);
 function guarda() {
   const t = $('pl').value.trim(), w = marcada('pls'), P = [...separa(t).map(s => [s, '']), ...[...document.querySelectorAll('[data-passo]')].filter(i => i.value.trim()).map(i => [C(i.value.trim()), i.dataset.passo])]; guardaPassos(); if (!P.length) { $('pe').textContent = 'Escreva ou fale pelo menos uma coisa.'; return; } dito = t; quando = w; ed = [];
-  const id0 = Date.now().toString(36), out = P.map(([s, de], i) => { const r = ler(s), igual = y => y && !y.ok && y.t.toLowerCase() === s.toLowerCase(); if (!r.d) { if (alvos().some(a => igual(alvo(a))) || lista('tar').some(igual)) return [s, '', 1]; ed.push(['tar', por('tar', id0 + String.fromCharCode(97 + i), { t: s, w, ...(de ? { de } : {}) })]); return [s, '']; } let d = r.d; if (!r.rep && w > sem() && d < w) d = mais(7, d); ed.push(['ev', por('ev', '', { t: r.t, d, h: r.h, a: r.a, ...(r.rep ? { rep: r.rep } : {}) })]); return [r.t, `${r.rep ? 'Toda semana' : C(LD[wd(d)]) + ', dia ' + +d.slice(8)}${r.h ? ', às ' + r.h : ''}`]; });
+  const id0 = Date.now().toString(36), out = P.map(([s, de], i) => { const r = ler(s), igual = y => y && !y.ok && y.t.toLowerCase() === s.toLowerCase(); if (!r.d) { if (alvos().some(a => igual(alvo(a))) || lista('tar').some(igual)) return [s, '', 1]; ed.push(['tar', por('tar', id0 + String.fromCharCode(97 + i), { t: s, w, ...(de ? { de } : {}) })]); return [s, '']; } let d = r.d; if (!r.rep && w > sem() && d < w) d = mais(7, d); ed.push(['ev', por('ev', '', { t: r.t, d, h: r.h, a: r.a, ...(r.rep ? { rep: r.rep } : {}), ...(r.mes ? { mv: 1 } : {}) })]); return [r.t, `${r.rep ? 'Toda semana' : C(LD[wd(d)]) + ', dia ' + +d.slice(8)}${r.h ? ', às ' + r.h : ''}`]; });
   const n = out.filter(x => !x[1]).length, fim = fechando; if (fim) encerra(); U.draw();
   U.abre(fim ? 'Semana pronta' : w > sem() ? 'Semana que vem' : 'Nesta semana', `<div style="margin-top:16px">${out.map(([a, b, ja]) => `<div class="ln"><span>${U.esc(a)}${b ? `<em>${b}, na agenda</em>` : ja ? '<em>Já estava na lista</em>' : ''}</span></div>`).join('')}</div>${n > 6 ? '<p class="no" style="margin-top:16px">É bastante para uma semana. Comece pelas três mais importantes.</p>' : ''}<div class="li"><button class="bt" data-w="certo">Certo</button><button class="lk" data-w="refaz">Escrever de novo</button></div>`);
 }

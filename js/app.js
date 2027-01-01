@@ -1,15 +1,16 @@
-import { E, por, tirar, lista, um } from './estado.js?v=24';
-import * as N from './nuvem.js?v=24';
-import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=24';
-import * as G from './grana.js?v=24';
-import * as V from './livros.js?v=24';
-import * as M_ from './meses.js?v=24';
-import * as X from './financas.js?v=24';
-import * as DS from './desejos.js?v=24';
-import * as CA from './calendario.js?v=24';
-import * as SM from './semana.js?v=24';
-import * as BN from './banco.js?v=24';
-import * as F_ from './fin.js?v=24';
+import { E, por, tirar, lista, um } from './estado.js?v=25';
+import * as N from './nuvem.js?v=25';
+import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=25';
+import * as G from './grana.js?v=25';
+import * as V from './livros.js?v=25';
+import * as M_ from './meses.js?v=25';
+import * as X from './financas.js?v=25';
+import * as DS from './desejos.js?v=25';
+import * as MS from './mensal.js?v=25';
+import * as CA from './calendario.js?v=25';
+import * as SM from './semana.js?v=25';
+import * as BN from './banco.js?v=25';
+import * as F_ from './fin.js?v=25';
 const $ = i => document.getElementById(i), esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), C = s => s.replace(/^./, c => c.toUpperCase());
 const AR = { pro: 'Profissional', pes: 'Pessoal', esp: 'Espiritual', fin: 'Financeira' };
 const CIR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12.300 2.700 2.700L16 9.700"/></svg>';
@@ -22,10 +23,11 @@ let area = 'pro', tela = 'hoje', qualFoto = '';
 function agenda() {
   const h = key(), out = [];
   for (const e of lista('ev')) {
+    if (MS.some(e)) continue;
     if (e.rep) { for (let i = 0; i < 7; i++) { const k = mais(i); if (e.rep.includes(wd(k)) && k >= e.d) out.push({ ...e, k, ok: !!e.ok?.[k] }); } }
     else if (e.d >= h || (!e.ok?.[e.d] && e.d >= mais(-14))) out.push({ ...e, k: e.d, ok: !!e.ok?.[e.d] });
   }
-  out.push(...G.vencem(), ...CA.eventos());
+  out.push(...G.vencem(), ...CA.eventos(), ...MS.pedidos());
   return out.sort((a, b) => (a.k + (a.h || '99')) < (b.k + (b.h || '99')) ? -1 : 1);
 }
 const alvo = a => { const x = E().alvo[a]; return !x || x.del || !x.t || (x.ok && x.ok !== sem()) ? null : x; };
@@ -33,7 +35,7 @@ const alvo = a => { const x = E().alvo[a]; return !x || x.del || !x.t || (x.ok &
 const draw = () => F_.numaVez(desenhaTudo);
 function desenhaTudo() {
   const h = key(); $('nome').textContent = um('nome', '2027'); $('data').textContent = `${C(LD[wd(h)])}, ${+h.slice(8)} ${new Date().toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}`;
-  $('agenda').innerHTML = agenda().map(e => `<div class="ln ${e.ok ? 'ok' : ''}"><div class="dq">${e.k === h ? 'Hoje' : e.k < h || e.k > mais(6) ? +e.k.slice(8) + '/' + +e.k.slice(5, 7) : SD[wd(e.k)]}${e.h ? `<em>${esc(e.h)}</em>` : ''}</div><button class="o" ${e.cal ? 'data-c="ver" data-i' : e.fix ? 'data-g="ev" data-i' : 'data-ev'}="${esc(e.id)}" data-k="${e.k}"><span class="tx">${esc(e.t)}</span><em>${esc(e.x || AR[e.a])}</em></button>${e.cal ? '' : e.fix ? ck(`data-g="ev" data-i="${esc(e.id)}"`, 0, e.t) : ck(`data-ok="${esc(e.id)}" data-k="${e.k}"`, e.ok, e.t)}</div>`).join('') || '<p class="vz">Semana livre.</p>'; $('lcal').hidden = CA.ligado();
+  $('agenda').innerHTML = agenda().map(e => `<div class="ln ${e.ok ? 'ok' : ''}"><div class="dq">${e.k === h ? 'Hoje' : e.k < h || e.k > mais(6) ? +e.k.slice(8) + '/' + +e.k.slice(5, 7) : SD[wd(e.k)]}${e.h ? `<em>${esc(e.h)}</em>` : ''}</div><button class="o" ${e.prox ? 'data-j="prox" data-i' : e.cal ? 'data-c="ver" data-i' : e.fix ? 'data-g="ev" data-i' : 'data-ev'}="${esc(e.id)}" data-k="${e.k}"><span class="tx">${esc(e.t)}</span><em>${esc(e.x || AR[e.a])}</em></button>${e.cal || e.prox ? '' : e.fix ? ck(`data-g="ev" data-i="${esc(e.id)}"`, 0, e.t) : ck(`data-ok="${esc(e.id)}" data-k="${e.k}"`, e.ok, e.t)}</div>`).join('') || '<p class="vz">Semana livre.</p>'; $('lcal').hidden = CA.ligado();
   SM.desenha();
   const D = N.estudos(), s0 = sem();
   const dias = [0, 1, 2, 3, 4, 5, 6].map(i => mais(i, s0));
@@ -82,7 +84,7 @@ function ir(v) { if (v !== 'mes') M_.fecha(); if (v !== 'fin') X.zera(); tela = 
 function tranca() { ['revs', 'mcapa', 'mmetas', 'mfotos', 'mais_', 'tmetas', 'ano_', 'agenda', 'alvos', 'apps', 'pas', 'qd', 'cols', 'mem', 'nl', 'nl2', 'lvs', 'livre', 'passo', 'vence', 'gastos', 'onde', 'organiza', 'fi', 'mapa', 'dc', 'nome', 'data', 'nuvem'].forEach(i => { $(i).textContent = ''; }); [...document.querySelectorAll('.eu')].forEach(i => { i.removeAttribute('src'); i.hidden = true; }); if ($('dlg').open) $('dlg').close(); ir('entrar'); }
 
 const abre = (t, h) => { $('dt').textContent = t; $('dc').innerHTML = h; if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0; $('dt').focus({ preventScroll: true }); };
-const UI = { esc, abre, CIR, MAIS, SETA: '<svg class="seta" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>', ir: v => { if ($('dlg').open) $('dlg').close(); ir(v); }, draw: () => draw() }; G.ligar(UI, BN.lembrete); BN.ligar(UI); V.ligar(UI); M_.ligar(UI); DS.ligar(UI, M_); SM.ligar(UI, alvo, AR); CA.ligar(UI); X.ligar(UI);
+const UI = { esc, abre, CIR, MAIS, SETA: '<svg class="seta" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>', ir: v => { if ($('dlg').open) $('dlg').close(); ir(v); }, draw: () => draw() }; G.ligar(UI, BN.lembrete); BN.ligar(UI); V.ligar(UI); M_.ligar(UI); DS.ligar(UI, M_); SM.ligar(UI, alvo, AR); CA.ligar(UI); MS.ligar(UI); X.ligar(UI);
 const li = h => `<div class="li">${h}</div>`, SAI = '<button class="lk" data-sai>Fechar</button>';
 const pede = (t, v, k, p = '') => { abre(t, `<textarea id="fala" aria-label="${esc(t)}" placeholder="${esc(p)}">${esc(v)}</textarea><div class="li"><button class="bt" data-sv="${k}">Guardar</button>${SAI}</div>`); $('fala').focus(); };
 const dizDia = e => e.rep ? (e.rep.length === 7 ? 'Todo dia' : 'Toda semana: ' + e.rep.map(i => LD[i]).join(', ')) : C(quando(e.d));
@@ -91,8 +93,8 @@ function guarda(t) {
   const pg = M_.lePaginas(t); if (pg) return M_.anotaPaginas(pg);
   const r = ler(t);
   if (!r.d) { por('cab', '', { t: r.t, a: r.a }); return draw(); }
-  const id = por('ev', '', { t: r.t, d: r.d, h: r.h, a: r.a, ...(r.rep ? { rep: r.rep } : {}) }); draw();
-  abre('Foi para a agenda', `<div class="esc"><span class="tj">${esc(r.t)}</span></div><p>${dizDia(r)}${r.h ? ', às ' + r.h : ''}</p>${li(`<button class="bt" data-sai>Certo</button><button class="lk" data-tira="ev" data-i="${id}">Desfazer</button>`)}`);
+  const id = por('ev', '', { t: r.t, d: r.d, h: r.h, a: r.a, ...(r.rep ? { rep: r.rep } : {}), ...(r.mes ? { mv: 1 } : {}) }); draw();
+  abre('Foi para a agenda', `<div class="esc"><span class="tj">${esc(r.t)}</span></div><p>${dizDia(r)}${r.h ? ', às ' + r.h : ''}</p>${r.rep ? '' : MS.comChips(id)}${li(`<button class="bt" data-sai>Certo</button><button class="lk" data-tira="ev" data-i="${id}">Desfazer</button>`)}`);
 }
 // Fechamento: só toques. O que deu certo sai, o que não deu continua.
 async function reduzir(f, max = 1200, q = .88) { // deixa a foto leve e mantém o fundo transparente
@@ -124,6 +126,7 @@ document.addEventListener('click', async ev => {
   else if (D.g) BN.toque(D) || G.toque(D, b) || X.toque(D, b);
   else if (D.b) V.toque(D, b);
   else if ('vira' in D) { viu(); troca(modo === 'mes' ? 'ano' : 'mes'); }
+  else if (D.j) MS.toque(D, b);
   else if (D.c) CA.toque(D, b);
   else if (D.w) SM.toque(D, b);
   else if (D.d) DS.toque(D);
@@ -136,7 +139,7 @@ document.addEventListener('click', async ev => {
   else if (D.semana) { const m = E().ano[D.semana]; por('alvo', m.a, { t: m.t, ok: '' }); fim(); }
   else if (D.mem) abre(E().mem[D.mem].t, li(`<button class="bt" data-sai>Fechar</button><button class="lk" data-tira="mem" data-i="${D.mem}">Apagar</button>`));
   else if (D.ev && /^fechar a semana$/i.test(E().ev[D.ev].t)) SM.toque({ w: 'fechar' });
-  else if (D.ev) { const e = E().ev[D.ev]; abre(e.t, `<p>${dizDia(e)}${e.h ? ', às ' + esc(e.h) : ''}</p>${li(`<button class="bt" data-sai>Fechar</button><button class="lk" data-tira="ev" data-i="${D.ev}">${e.rep ? 'Parar de repetir' : 'Apagar'}</button>`)}`); }
+  else if (D.ev) { const e = E().ev[D.ev]; abre(e.t, `<p>${dizDia(e)}${e.h ? ', às ' + esc(e.h) : ''}</p>${e.rep ? '' : MS.comChips(D.ev)}${li(`<button class="bt" data-sai>Fechar</button>${e.rep ? '' : `<button class="lk" data-j="dia" data-i="${D.ev}">Mudar o dia</button>`}<button class="lk" data-tira="ev" data-i="${D.ev}">${e.rep ? 'Parar de repetir' : 'Apagar'}</button>`)}`); }
   else if (b.id === 'bom') pede('Um dia bom', '', 'm');
   else if (D.sv) { const t = $('fala').value.trim(), k = D.sv, a = k.slice(1); if (!t) return; $('dlg').close(); if (k === 'g') { const r = ler(t); return guarda(r.d ? t : t + ' hoje'); } if (k === 'm') por('mem', '', { t, d: M_.qual() === M_.agora() ? key() : M_.qual() + '-28' }); else if (k[0] === 's') por('alvo', a, { t, ok: '' }); else por('ano', '', { t, a }); draw(); }
   else if (D.mv) abre(E().cab[D.mv].t, `<div class="esc">${[...Object.keys(AR), 'dia'].map(a => `<button class="tj" data-vai="${a}" data-i="${D.mv}">${a === 'dia' ? 'Um dia' : AR[a]}</button>`).join('')}</div><div class="li"><button class="lk" data-tira="cab" data-i="${D.mv}">Apagar</button>${SAI}</div>`);

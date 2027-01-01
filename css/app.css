@@ -117,7 +117,7 @@ dialog::backdrop{background:#2b1b1b5c}
 #dt{padding-right:56px;overflow-wrap:anywhere;outline:0}#dc{margin-top:8px}
 dialog .x{position:absolute;right:16px;top:24px;width:48px;height:48px;display:grid;place-items:center;color:var(--cinza)}dialog .x::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#F3EFEC}dialog .x svg{position:relative;width:16px;height:16px;stroke-width:2.4}
 .cp,.rt{display:block;font-size:var(--p);line-height:16px;color:var(--cinza);margin-top:24px}
-input:not(.solta input):not([type=file]),textarea,select{display:block;width:100%;height:56px;margin-top:8px;padding:0 16px;border:1px solid var(--pilb);border-radius:16px;background:var(--fundo);font-size:var(--n);color:var(--tinta)}textarea{height:120px;padding:16px;resize:none;line-height:24px}input[type=date]{-webkit-appearance:none;appearance:none;text-align:left;line-height:54px}::placeholder{color:#8a8485;opacity:1}
+input:not(.solta input):not([type=file]),textarea,select{display:block;width:100%;height:56px;margin-top:8px;padding:0 16px;border:1px solid var(--pilb);border-radius:16px;background:var(--fundo);font-size:var(--n);color:var(--tinta)}textarea{height:120px;padding:16px;resize:none;line-height:24px}input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;text-align:left;line-height:54px}::placeholder{color:#8a8485;opacity:1}
 .esc{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.tj{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:24px;background:var(--pil);border:1px solid var(--pilb)}.tj[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
 .er{color:var(--rosaf);font-size:var(--p);line-height:16px}.er:not(:empty){margin-top:16px}
 .li{display:grid;gap:8px;margin-top:32px}.li .lk{text-align:center}.li+.no{margin-top:16px;text-align:center}
@@ -151,3 +151,4 @@ dialog{inset:0;margin:auto;width:480px;height:max-content;max-height:calc(100dvh
 @media(prefers-reduced-motion:no-preference){#mapa.tr .pi,#mapa.tr .mao{animation:surge .5s both}#mapa.tr>svg{animation:surge .8s .3s both}#mapa.tr .pi:nth-of-type(3){animation-delay:.08s}#mapa.tr .pi:nth-of-type(4){animation-delay:.16s}#mapa.tr .pi:nth-of-type(5){animation-delay:.24s}#mapa.tr .pi:nth-of-type(6){animation-delay:.32s}@keyframes surge{from{opacity:0;transform:translateY(8px)}}}
 .pl{width:100%;margin:16px 0 8px}.pla{height:152px;margin-top:16px}#alvos .sq{margin-top:8px}
 .ppt{font:400 var(--t)/32px var(--serif);letter-spacing:-.02em;margin:32px 0 8px;white-space:normal}
+.esc+p{margin-top:8px}
