@@ -1,6 +1,6 @@
 // Conta e nuvem (Supabase), a mesma conta dos outros apps. A chave abaixo é PÚBLICA:
 // quem protege os dados é a regra do banco, em que cada conta só lê e grava a própria linha.
-import { E, trocar, juntar, aoSalvar, limpar } from './estado.js?v=13';
+import { E, trocar, juntar, aoSalvar, limpar } from './estado.js?v=14';
 const URL_ = 'https://hxskchxnljvkictkpgih.supabase.co', PUB = 'sb_publishable_kW43IRyYvWK1XbEkf2377Q_8sEGq1aX';
 const SK = 'painel.nuvem', DONO = 'painel.dono', FOTOS = 'painel.fotos', DIAS = 'painel.dias', TAB = '/rest/v1/painel_progress', TF = '/rest/v1/painel_fotos';
 const lerL = (k, p = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? p; } catch { return p; } };

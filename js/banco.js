@@ -1,12 +1,13 @@
 // Duas coisas rápidas da grana: o extrato do domingo e o dinheiro da pizzaria.
-import { E, por, tirar } from './estado.js?v=13';
-import { key, mais } from './datas.js?v=13';
-import { R } from './dinheiro.js?v=13';
-import * as F from './fin.js?v=13';
-import * as G from './grana.js?v=13';
-import { texto, ler, comparar, virar } from './extrato.js?v=13';
+import { E, por, tirar } from './estado.js?v=14';
+import { key, mais } from './datas.js?v=14';
+import { R } from './dinheiro.js?v=14';
+import * as F from './fin.js?v=14';
+import * as G from './grana.js?v=14';
+import { texto, ler, comparar, virar } from './extrato.js?v=14';
 const { campo, sel, chips, marcado, val, din, DEC, ERRO, erro, fim, dt, opCat } = G, $ = i => document.getElementById(i), H = key, L = c => F.L(E(), c);
 const bt = (t, a) => `<button class="bt" ${a}>${t}</button>`, lk = (t, a) => `<button class="lk" ${a}>${t}</button>`, li = h => `<div class="li">${h}</div>`;
+const INI = '2027-01-01'; // pedido dela: dezembro não conta
 let U, x = null, antes = []; const esc = t => U.esc(t);
 export const ligar = u => { U = u; };
 const DIA = d => new Date(d + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'long' }).split('-')[0], sozinha = () => G.contas().find(c => c.nova && !L('mov').some(m => m.con === c.id || m.dst === c.id));
@@ -35,12 +36,13 @@ export async function arquivo(file) {
   try { t = texto(await file.arrayBuffer()); } catch { return nao('Não consegui abrir', 'Tente exportar o extrato de novo.'); }
   if (!t) return nao('Este é PDF ou Excel', 'No banco, na hora de exportar, marque CSV. É o que o painel lê sem errar.');
   const r = ler(t, H()); if (!r) return nao('Não achei o extrato', 'O arquivo precisa ter a data, a descrição e o valor. Nada foi guardado.'); if (!r.o.length) return nao('Extrato vazio', 'Não tem nenhum movimento nesse período.');
-  x = { con, r, itens: comparar(r, E(), con, H()) }; confere();
+  const fora = r.o.filter(y => y.d < INI).length; r.o = r.o.filter(y => y.d >= INI); if (!r.o.length) return nao('Ainda só tem dezembro', 'O painel conta a partir de 1º de janeiro. Nada foi guardado. Tente quando já tiver algum movimento deste ano.');
+  x = { con, r, fora, itens: comparar(r, E(), con, H()) }; confere();
 }
 const TIPO = { des: 'gasto', rec: 'entrada', tra: 'transferência', fat: 'pagamento de fatura', amo: 'parcela de dívida' };
 function confere() {
   const A = x.itens, N = A.map((y, i) => [y, i]).filter(([y]) => !y.ja), q = A.filter(y => y.sim), ja = A.length - N.length, s = f => q.filter(f).reduce((a, y) => a + Math.abs(y.v), 0), sem = q.filter(y => ['des', 'rec'].includes(y.tp) && !y.c).length;
-  U.abre('Confira antes', `<p>${q.length ? `${q.length === 1 ? '1 movimento novo' : q.length + ' movimentos novos'}. Entrou ${R(s(y => y.v > 0))}, saiu ${R(s(y => y.v < 0))}.` : 'Tudo deste extrato já está anotado.'}</p><p class="no" style="margin-top:8px">${ja && q.length ? `${ja === 1 ? 'Um já estava anotado e não entra de novo.' : ja + ' já estavam anotados e não entram de novo.'} ` : ''}${sem ? `${sem === 1 ? 'Um está' : sem + ' estão'} sem categoria: toque para escolher. Na próxima vez o painel lembra.` : ''}${x.r.ruim ? ` ${x.r.ruim} ${x.r.ruim === 1 ? 'linha não foi lida' : 'linhas não foram lidas'}.` : ''}</p><div style="margin-top:16px">${N.slice().reverse().map(([y, i]) => `<div class="ln ${y.sim ? '' : 'fo_'}"><button data-g="exte" data-i="${i}">${esc(y.t)}<em>${y.nota && !y.sim ? `<strong>${esc(y.nota)}</strong>` : `${dt(y.d)}, ${y.pend ? 'já era esperado' : esc(['des', 'rec'].includes(y.tp) ? F.nomeCat(E(), y.c, y.s).toLowerCase() : TIPO[y.tp])}`}</em></button><b class="${y.v > 0 ? 'mais' : ''}">${y.v > 0 ? '+ ' : ''}${R(Math.abs(y.v))}</b><button class="ck" data-g="extc" data-i="${i}" aria-pressed="${y.sim}" aria-label="Incluir ${esc(y.t)}">${U.CIR}</button></div>`).join('')}</div>${li(bt(q.length ? 'Guardar' : 'Certo', 'data-g="exts"') + lk('Deixar para depois', 'data-sai'))}`);
+  U.abre('Confira antes', `<p>${q.length ? `${q.length === 1 ? '1 movimento novo' : q.length + ' movimentos novos'}. Entrou ${R(s(y => y.v > 0))}, saiu ${R(s(y => y.v < 0))}.` : 'Tudo deste extrato já está anotado.'}</p><p class="no" style="margin-top:8px">${ja && q.length ? `${ja === 1 ? 'Um já estava anotado e não entra de novo.' : ja + ' já estavam anotados e não entram de novo.'} ` : ''}${sem ? `${sem === 1 ? 'Um está' : sem + ' estão'} sem categoria: toque para escolher. Na próxima vez o painel lembra.` : ''}${x.fora ? ` ${x.fora === 1 ? '1 movimento' : x.fora + ' movimentos'} de dezembro ${x.fora === 1 ? 'ficou' : 'ficaram'} de fora.` : ''}${x.r.ruim ? ` ${x.r.ruim} ${x.r.ruim === 1 ? 'linha não foi lida' : 'linhas não foram lidas'}.` : ''}</p><div style="margin-top:16px">${N.slice().reverse().map(([y, i]) => `<div class="ln ${y.sim ? '' : 'fo_'}"><button data-g="exte" data-i="${i}">${esc(y.t)}<em>${y.nota && !y.sim ? `<strong>${esc(y.nota)}</strong>` : `${dt(y.d)}, ${y.pend ? 'já era esperado' : esc(['des', 'rec'].includes(y.tp) ? F.nomeCat(E(), y.c, y.s).toLowerCase() : TIPO[y.tp])}`}</em></button><b class="${y.v > 0 ? 'mais' : ''}">${y.v > 0 ? '+ ' : ''}${R(Math.abs(y.v))}</b><button class="ck" data-g="extc" data-i="${i}" aria-pressed="${y.sim}" aria-label="Incluir ${esc(y.t)}">${U.CIR}</button></div>`).join('')}</div>${li(bt(q.length ? 'Guardar' : 'Certo', 'data-g="exts"') + lk('Deixar para depois', 'data-sai'))}`);
 }
 function edita(i, tp) {
   const y = x.itens[i]; x.e = i; tp ||= y.tp; const O = G.contas().filter(c => c.id !== x.con), K = G.cartoes(), T = [[y.v > 0 ? 'rec' : 'des', y.v > 0 ? 'Entrada' : 'Gasto'], ...(O.length ? [['tra', 'Entre as minhas contas']] : []), ...(y.v < 0 && K.length ? [['fat', 'Fatura do cartão']] : [])];
