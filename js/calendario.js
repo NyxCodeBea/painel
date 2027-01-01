@@ -1,8 +1,8 @@
 // O calendário do iPhone dentro da agenda. Só lê: para mudar um evento, é lá no calendário.
-import * as N from './nuvem.js?v=33';
-import { por, um } from './estado.js?v=33';
-import { key, mais, LD, wd } from './datas.js?v=33';
-import { entende } from './ics.js?v=33';
+import * as N from './nuvem.js?v=34';
+import { por, um } from './estado.js?v=34';
+import { key, mais, LD, wd } from './datas.js?v=34';
+import { entende } from './ics.js?v=34';
 const K = 'painel.agenda', $ = i => document.getElementById(i); let U, olhou = 0; export const ligar = u => { U = u; };
 const guardado = () => { try { return JSON.parse(localStorage.getItem(K)) || null; } catch { return null; } };
 export const ligado = () => !!um('cal', 0);

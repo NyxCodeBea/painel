@@ -1,21 +1,21 @@
-import { E, por, tirar, lista, um } from './estado.js?v=33';
-import * as N from './nuvem.js?v=33';
-import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=33';
-import * as G from './grana.js?v=33';
-import * as V from './livros.js?v=33';
-import * as M_ from './meses.js?v=33';
-import * as X from './financas.js?v=33';
-import * as DS from './desejos.js?v=33';
-import * as RO from './roleta.js?v=33';
-import * as YT from './videos.js?v=33';
-import * as CB from './cabeca.js?v=33';
-import { arte } from './icones.js?v=33';
-import * as FO from './folhinha.js?v=33';
-import * as MS from './mensal.js?v=33';
-import * as CA from './calendario.js?v=33';
-import * as SM from './semana.js?v=33';
-import * as BN from './banco.js?v=33';
-import * as F_ from './fin.js?v=33';
+import { E, por, tirar, lista, um } from './estado.js?v=34';
+import * as N from './nuvem.js?v=34';
+import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=34';
+import * as G from './grana.js?v=34';
+import * as V from './livros.js?v=34';
+import * as M_ from './meses.js?v=34';
+import * as X from './financas.js?v=34';
+import * as DS from './desejos.js?v=34';
+import * as RO from './roleta.js?v=34';
+import * as YT from './videos.js?v=34';
+import * as CB from './cabeca.js?v=34';
+import { arte } from './icones.js?v=34';
+import * as FO from './folhinha.js?v=34';
+import * as MS from './mensal.js?v=34';
+import * as CA from './calendario.js?v=34';
+import * as SM from './semana.js?v=34';
+import * as BN from './banco.js?v=34';
+import * as F_ from './fin.js?v=34';
 const $ = i => document.getElementById(i), esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), C = s => s.replace(/^./, c => c.toUpperCase());
 const AR = { pro: 'Profissional', pes: 'Pessoal', esp: 'Espiritual', fin: 'Financeira' };
 const CIR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12.300 2.700 2.700L16 9.700"/></svg>';
@@ -93,7 +93,7 @@ function mapa() {
 }
 function ir(v) { if (v !== 'mes') M_.fecha(); if (v !== 'fin') X.zera(); tela = v; $('app').dataset.t = v; document.querySelectorAll('.v').forEach(e => e.classList.toggle('on', e.id === v)); $('app').classList.toggle('on', v !== 'entrar'); document.querySelectorAll('#doca button').forEach(b => b.dataset.ir === ({ livros: 'mural', rest: 'mural', yt: 'cabeca', mes: 'mural', fin: 'grana' }[v] || v) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); scrollTo(0, 0); if (v !== 'entrar') draw(); }
 // Sem conta, a tela fica vazia: nada dela sobra escondido na página.
-function tranca() { YT.fechaLer(); YT.lista_(); ['revs', 'mcapa', 'mmetas', 'mfotos', 'mais_', 'tmetas', 'ano_', 'agenda', 'folhinha', 'vaso', 'vasot', 'vasof', 'alvos', 'apps', 'pas', 'qd', 'cols', 'cb-t', 'cb-c', 'cb-d', 'yt-p', 'yt-c', 'mem', 'rs-mu', 'rs-to', 'rs-li', 'nl', 'nl2', 'lvs', 'livre', 'passo', 'vence', 'gastos', 'onde', 'organiza', 'fi', 'mapa', 'dc', 'nome', 'data', 'nuvem'].forEach(i => { $(i).textContent = ''; }); [...document.querySelectorAll('.eu')].forEach(i => { i.removeAttribute('src'); i.hidden = true; }); if ($('dlg').open) $('dlg').close(); ir('entrar'); }
+function tranca() { YT.fechaLer(); YT.lista_(); ['revs', 'mcapa', 'mmetas', 'mfotos', 'mais_', 'tmetas', 'ano_', 'agenda', 'folhinha', 'vaso', 'vasot', 'vasof', 'alvos', 'apps', 'pas', 'qd', 'cols', 'cb-t', 'cb-c', 'cb-d', 'yt-p', 'yt-c', 'mem', 'rs-mu', 'rs-to', 'rs-li', 'nl', 'nl2', 'lvs', 'livre', 'acoes', 'passo', 'vence', 'gastos', 'onde', 'organiza', 'fi', 'mapa', 'dc', 'nome', 'data', 'nuvem'].forEach(i => { $(i).textContent = ''; }); [...document.querySelectorAll('.eu')].forEach(i => { i.removeAttribute('src'); i.hidden = true; }); if ($('dlg').open) $('dlg').close(); ir('entrar'); }
 
 const abre = (t, h) => { $('dt').textContent = t; $('dc').innerHTML = h; if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0; $('dt').focus({ preventScroll: true }); };
 const UI = { esc, abre, CIR, MAIS, SETA: '<svg class="seta" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>', ir: v => { if ($('dlg').open) $('dlg').close(); ir(v); }, draw: () => draw() }; G.ligar(UI, BN.lembrete); BN.ligar(UI); V.ligar(UI); M_.ligar(UI); DS.ligar(UI, M_); SM.ligar(UI, alvo, AR); CA.ligar(UI); MS.ligar(UI); FO.ligar(UI, AR); RO.ligar(UI); YT.ligar(UI); X.ligar(UI);

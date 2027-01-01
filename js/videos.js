@@ -1,7 +1,7 @@
 // O canal: cada vídeo com o roteiro em partes, para planejar e para ler na hora de gravar. O texto fica só na conta dela.
-import { E, por, tirar, lista } from './estado.js?v=33';
-import { key, mais, wd } from './datas.js?v=33';
-import { arte } from './icones.js?v=33';
+import { E, por, tirar, lista } from './estado.js?v=34';
+import { key, mais, wd } from './datas.js?v=34';
+import { arte } from './icones.js?v=34';
 let U, aberto = '', ed = null, lendo = null, tam = 1, luz = null; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), FASES = [['Ideia', 'lampada'], ['Roteiro', 'lapis'], ['Gravado', 'camera'], ['Editado', 'tesoura'], ['No ar', 'play']], TAM = [24, 32, 40];
 const todos = () => lista('vid').sort((a, b) => a.n - b.n), um = i => { const x = E().vid[i]; return x && !x.del ? { id: i, ...x } : null; }, vivo = i => i && E().ev[i] && !E().ev[i].del ? E().ev[i] : null, dia = d => +d.slice(8) + '/' + +d.slice(5, 7);
