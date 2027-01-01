@@ -1,11 +1,11 @@
 // A frente da Grana: o que sobra, anotar, o que vence e as portas para o resto. As outras partes estão em financas.js.
-import { E, por, tirar } from './estado.js?v=7';
-import { key, mais, sem } from './datas.js?v=7';
-import { R, lerGasto, lerRecibo, valor, posso } from './dinheiro.js?v=7';
-import { lerImagem } from './recibo.js?v=7';
-import { ic } from './icones.js?v=7';
-import * as F from './fin.js?v=7';
-import * as N from './nuvem.js?v=7';
+import { E, por, tirar } from './estado.js?v=8';
+import { key, mais, sem } from './datas.js?v=8';
+import { R, lerGasto, lerRecibo, valor, posso } from './dinheiro.js?v=8';
+import { lerImagem } from './recibo.js?v=8';
+import { ic } from './icones.js?v=8';
+import * as F from './fin.js?v=8';
+import * as N from './nuvem.js?v=8';
 let U, f = null, anexo = '';
 const $ = i => document.getElementById(i), L = c => F.L(E(), c), H = key, esc = t => U.esc(t);
 export const ligar = u => { U = u; };
@@ -48,14 +48,14 @@ export const ehGasto = t => /(^|\s)(gastei|paguei|comprei|recebi)(\s|$)/i.test(t
 export const grande = v => `<p class="n1 ${v < 0 ? 'neg' : ''}"><small>R$</small>${v < 0 ? '−' : ''}${R(Math.abs(v)).replace(/^R\$\s*/, '').split(',')[0]}</p>`;
 export function desenha() {
   const S = E(), r = F.resumo(S, H()), temRenda = L('rec').some(x => x.tp === 'rec') || r.recR, tem = temRenda || contas().some(c => !c.nova), nova = contas().find(c => c.nova);
-  const dia = +H().slice(8); $('livre').innerHTML = tem ? `${grande(r.livre)}<div class="dm" role="img" aria-label="Dia ${dia} de ${r.ult}">${Array.from({ length: r.ult }, (_, i) => `<i class="${i + 1 < dia ? 'p' : i + 1 === dia ? 'h' : ''}"></i>`).join('')}</div><p>${r.livre > 0 ? `Livres até o dia ${r.ult}.<br>São ${R(r.dia)} por dia.` : 'O mês já passou do que entra.'}</p>${lk('Ver a conta', 'data-g="pag" data-i="numeros"')}` : `<h2 class="r">Quanto entra?</h2><p class="no">O que cai por mês. Aqui aparece quanto sobra por dia.</p>${bt('Colocar o valor', 'data-g="renda"')}`;
-  const falta = [...(tem && !temRenda ? [['renda', 'Diga quanto entra por mês', 'O que costuma cair na sua conta']] : []), ...(tem && nova ? [['saldo', 'Diga quanto tem na conta hoje', 'Para o número de cima ficar certo']] : [])];
+  const dia = +H().slice(8); $('livre').innerHTML = tem ? `${grande(r.livre)}<div class="dm" role="img" aria-label="Dia ${dia} de ${r.ult}">${Array.from({ length: r.ult }, (_, i) => `<i class="${i + 1 < dia ? 'p' : i + 1 === dia ? 'h' : ''}"></i>`).join('')}</div><p>${r.livre > 0 ? `Livres até o dia ${r.ult}.<br>São ${R(r.dia)} por dia.` : 'O mês já passou do que entra.'}</p>${r.recP > 0 ? `<p class="no">Conta com ${R(r.recP)} que ainda vão cair. Hoje você tem ${R(r.disp)}.</p>` : ''}${lk('Ver a conta', 'data-g="pag" data-i="numeros"')}` : `<h2 class="r">Quanto tem na conta?</h2><p class="no">Olhe o saldo de hoje no seu banco. Depois vem o salário.</p>${bt('Colocar o saldo', 'data-g="saldo"')}`;
+  const falta = [...(tem && !temRenda ? [['renda', 'Coloque o seu salário', 'Quanto cai e em que dias']] : []), ...(tem && nova ? [['saldo', 'Diga quanto tem na conta hoje', 'Para o número de cima ficar certo']] : [])];
   $('passo').innerHTML = falta.map(([a, t, e]) => `<button class="ln" data-g="${a}" ${nova ? `data-i="${nova.id}"` : ''}><span>${t}<em>${e}</em></span>${U.SETA}</button>`).join('');
   const P = F.pendentes(S, mais(10), H()); $('svence').hidden = !P.length; $('vence').innerHTML = P.slice(0, 6).map(linhaEv).join('') + (P.length > 6 ? lk('Ver todos', 'data-g="pag" data-i="calendario"') : '');
   const G = F.linhas(S, r.m + '-01', H(), H()).filter(x => x.st === 'feito'); $('sga').hidden = !G.length; $('gastos').innerHTML = G.slice(0, 5).map(linha).join('') + (G.length > 5 ? lk('Ver todos', 'data-g="pag" data-i="lancamentos"') : '');
   const P_ = (i, t, v, d) => `<button class="ln" data-g="pag" data-i="${i}">${ic(d)}<span>${t}</span>${v ? `<b>${v}</b>` : ''}${U.SETA}</button>`, fixo = L('rec').filter(x => x.tp === 'des' && !x.ate), q = l => l.length ? R(l.reduce((a, x) => a + (x.fr === 'ano' ? Math.round(x.v / 12) : x.fr === 'sem' ? Math.round(x.v * 52 / 12) : x.v), 0)) : '';
   $('onde').innerHTML = P_('contas', 'Contas', contas().length ? R(r.disp) : '', 'carteira') + P_('cartoes', 'Cartões', cartoes().length ? R(cartoes().reduce((a, k) => a + (F.faturas(S, k, H(), F.addM(r.m, 2)).find(x => x.falta > 0)?.falta || 0), 0)) : '', 'cartao') + P_('cofres', 'Cofres', L('cof').length ? R(r.cof) : '', 'pote') + P_('investimentos', 'Investimentos', L('inv').length ? R(r.inv) : '', 'grafico') + P_('dividas', 'Dívidas', L('div').length ? R(r.div) : '', 'papel') + P_('patrimonio', 'Patrimônio', '', 'diamante');
-  $('organiza').innerHTML = P_('fixas', 'Contas fixas', q(fixo.filter(x => !x.ass)), 'repete') + P_('assinaturas', 'Assinaturas', q(fixo.filter(x => x.ass)), 'tela') + P_('orcamento', 'Orçamento', r.temOrc ? R(r.orcLivre) : '', 'alvo') + P_('calendario', 'Calendário', '', 'agenda') + P_('planejamento', 'Próximos 12 meses', '', 'estrela') + P_('lancamentos', 'Lançamentos', '', 'lista') + P_('relatorios', 'Relatórios', '', 'papel') + P_('ajustes', 'Ajustes da grana', '', 'ajuste');
+  const sal = salarios(); $('organiza').innerHTML = `<button class="ln" data-g="renda">${ic('nota')}<span>Salário</span>${sal.length ? `<b>${R(sal.reduce((s, x) => s + x.v, 0))}</b>` : ''}${U.SETA}</button>` + P_('fixas', 'Contas fixas', q(fixo.filter(x => !x.ass)), 'repete') + P_('assinaturas', 'Assinaturas', q(fixo.filter(x => x.ass)), 'tela') + P_('orcamento', 'Orçamento', r.temOrc ? R(r.orcLivre) : '', 'alvo') + P_('calendario', 'Calendário', '', 'agenda') + P_('planejamento', 'Próximos 12 meses', '', 'estrela') + P_('lancamentos', 'Lançamentos', '', 'lista') + P_('relatorios', 'Relatórios', '', 'papel') + P_('ajustes', 'Ajustes da grana', '', 'ajuste');
 }
 
 // ---------- movimentação ----------
@@ -109,7 +109,11 @@ function pagaFatura(car, fm, v, pg, con) {
   for (const i of q.it) if (i.prev && i.d <= pg) { const r = E().rec[i.rec]; por('mov', 'r_' + i.k, { tp: 'des', t: r.t, v: i.v, d: i.d, pg: '', car, con: '', c: r.c || '', s: r.s || '', rec: i.rec, n: 1 }); } // a fatura é a prova de que a assinatura foi cobrada
   por('mov', `f_${car}_${fm}_${Object.keys(E().mov).filter(i => i.startsWith(`f_${car}_${fm}_`)).length}`, m); fim();
 }
-const renda = () => { const r = F.um(E(), 'rec', 'renda') || {}; U.abre('Quanto entra por mês?', `<p class="no">O que costuma cair na sua conta. Se varia, coloque o mês mais fraco.</p>${campo('rv', 'Valor', din(r.v), '0,00', DEC)}${campo('rd', 'Que dia costuma cair (se souber)', r.dia && r.dia < 31 ? r.dia : '', '5', INT)}${ERRO}${li(bt('Guardar', 'data-g="salvarenda"'))}`); };
+const SAL = ['renda', 'renda2'], salarios = () => SAL.map(i => F.um(E(), 'rec', i)).filter(r => r && (!r.ate || r.ate >= H()));
+export const QUANDO = [['u5', '5º dia útil'], ...Array.from({ length: 30 }, (_, i) => [String(i + 1), 'Dia ' + (i + 1)]), ['31', 'Último dia do mês']];
+export const quando = r => r.du ? 'u' + r.du : String(r.dia), lerQuando = v => v[0] === 'u' ? { du: +v.slice(1), dia: 7 } : { du: 0, dia: +v };
+const renda = () => { const [a, b] = SAL.map(i => F.um(E(), 'rec', i)); U.abre('Salário', `<p class="no">O que cai na sua conta, já com os descontos. Se varia, coloque o mais fraco.</p><p class="rt"><strong>Primeiro pagamento</strong></p><div class="dd">${campo('rv', 'Quanto', din(a?.v), '0,00', DEC)}${sel('rd', 'Quando cai', QUANDO, a ? quando(a) : 'u5')}</div><p class="rt"><strong>Segundo pagamento (se tiver)</strong></p><div class="dd">${campo('rv2', 'Quanto', din(b?.v), '0,00', DEC)}${sel('rd2', 'Quando cai', QUANDO, b ? quando(b) : '20')}</div>${contas().length > 1 ? sel('rc', 'Cai em qual conta', opCon(0), 'con:' + (a?.con || contas()[0].id)) : ''}${ERRO}${li(bt('Guardar', 'data-g="salvarenda"') + lk('Agora não', 'data-sai'))}`); };
+const saldo = () => { const c = contas()[0]; const s0 = c && !c.nova ? F.saldo(E(), c) : 0; U.abre('Saldo de hoje', `<p class="no">O valor que aparece agora no seu banco.</p>${campo('sv', 'Quanto', c && !c.nova ? din(Math.abs(s0)) || '0,00' : '', '0,00', DEC)}${chips('ss', [['1', 'Tenho'], ['-1', 'Está negativo']], s0 < 0 ? '-1' : '1')}${campo('sn', 'Qual banco (se quiser)', c && c.t !== 'Minha conta' ? c.t : '', 'Nubank')}${ERRO}${li(bt('Guardar', 'data-g="salvasaldo"'))}`); $('sv').focus(); };
 
 export async function foto(file, reduzir) { // comprovante guardado junto do lançamento
   const b = $('gan'); if (b) { b.disabled = true; b.textContent = 'Guardando...'; } const n = 'c-' + Date.now().toString(36);
@@ -138,8 +142,15 @@ export function toque(D, b) {
   else if (a === 'apagasim') { for (const [i, x] of Object.entries(E().mov)) if (!x.del && x.ref === D.i) tirar('mov', i); tirar('mov', D.i); fim(); }
   else if (a === 'estorna') { const m = E().mov[D.i]; const ja = F.L(E(), 'mov').filter(x => x.ref === D.i).reduce((s, x) => s + x.v, 0); if (ja >= m.v) return U.abre('Já voltou tudo', `<p>Esse gasto já foi estornado por inteiro.</p>${li(bt('Certo', 'data-sai'))}`), true; formMov({ tp: 'est', t: m.t, v: m.v - ja, d: H(), pg: H(), con: m.con || '', car: m.car || '', c: m.c, s: m.s, ref: D.i }, '', 'O dinheiro voltou'); }
   else if (a === 'renda') renda();
-  else if (a === 'salvarenda') { const v = val('rv'), d = +$('rd').value || 31; if (v <= 0) return erro('Coloque o valor.'), true; if (d > 31) return erro('O dia vai de 1 a 31.'), true; por('rec', 'renda', { tp: 'rec', t: 'O que entra por mês', v, c: E().rec.renda?.c || 'sal', s: '', fr: 'mes', dia: d, de: E().rec.renda && !E().rec.renda.del ? E().rec.renda.de : H().slice(0, 7) + '-01', con: primeira(), car: '', ate: '' }); fim(); }
-  else if (a === 'posso') { if (!F.L(E(), 'rec').some(x => x.tp === 'rec') && !contas().some(c => !c.nova)) return renda(), true; U.abre('Posso gastar?', `${campo('qv', 'Quanto custa', '', '0,00', DEC)}${ERRO}<div id="qr" aria-live="polite"></div>${li(bt('Responder', 'data-g="responde"'))}`); $('qv').focus(); }
+  else if (a === 'salvarenda') {
+    const v = [val('rv'), val('rv2')], W = [$('rd').value, $('rd2').value]; if (v[0] <= 0) return erro('Coloque quanto cai no primeiro pagamento.'), true; if (v[1] < 0) return erro('Confira o segundo pagamento.'), true;
+    const con = $('rc') ? $('rc').value.slice(4) : primeira();
+    SAL.forEach((id, i) => { const x = F.um(E(), 'rec', id); if (v[i] > 0) por('rec', id, { tp: 'rec', t: i ? 'Salário, segundo pagamento' : 'Salário', v: v[i], c: x?.c || 'sal', s: '', fr: 'mes', ...lerQuando(W[i]), de: x ? x.de : H(), con, car: '', ate: '' }); else if (x) { if (L('mov').some(m => m.rec === id)) por('rec', id, { ate: mais(-1) }); else tirar('rec', id); } });
+    fim();
+  }
+  else if (a === 'saldo') saldo();
+  else if (a === 'salvasaldo') { if (!$('sv').value.trim()) return erro('Coloque o saldo. Se não tem nada, escreva 0.'), true; const v = Math.abs(val('sv')) * +marcado('ss'), id = primeira(), c = F.um(E(), 'con', id); por('con', id, { t: $('sn').value.trim() || c.t, si: (c.si || 0) + v - F.saldo(E(), c), nova: 0 }); fim(); if (!L('rec').some(x => x.tp === 'rec')) renda(); }
+  else if (a === 'posso') { if (!F.L(E(), 'rec').some(x => x.tp === 'rec') && !contas().some(c => !c.nova)) return saldo(), true; U.abre('Posso gastar?', `${campo('qv', 'Quanto custa', '', '0,00', DEC)}${ERRO}<div id="qr" aria-live="polite"></div>${li(bt('Responder', 'data-g="responde"'))}`); $('qv').focus(); }
   else if (a === 'responde') { const v = val('qv'); if (v <= 0) return erro('Coloque o valor.'), true; erro(''); const [t, p] = posso(v, F.resumo(E(), H())); $('qr').innerHTML = `<p class="r">${t}</p><p>${p}</p>`; $('qv').blur(); }
   else if (a === 'recibo') $('rec').click();
   else if (a === 'anexo') $('arqc').click();

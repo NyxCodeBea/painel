@@ -1,6 +1,6 @@
 // Motor das finanças: recebe os dados e a data, devolve as contas. Não grava nada e não conhece a tela.
 // Valores em centavos inteiros. Previsto é calculado na hora; só vira movimentação quando ela confirma.
-import { key, mais } from './datas.js?v=7';
+import { key, mais } from './datas.js?v=8';
 const pad = n => String(n).padStart(2, '0');
 export const mesDe = d => d.slice(0, 7);
 export const addM = (m, n) => { const t = +m.slice(0, 4) * 12 + +m.slice(5, 7) - 1 + n; return `${Math.floor(t / 12)}-${pad(t % 12 + 1)}`; };
@@ -44,6 +44,14 @@ export function adivinha(S, t, tp = 'des') {
   const a = PISTA.find(([, , r]) => r.test(t)), K = a && cats(S)[a[0]]; return K && !K.oc ? [a[0], K.s.some(x => x.id === a[0] + a[1]) ? a[0] + a[1] : ''] : ['', ''];
 }
 
+// ---------- dia útil ----------
+// Para salário, sábado conta como dia útil; domingo e feriado nacional, não. Se cair no sábado, o banco costuma pagar na sexta.
+function pascoa(a) { const b = a % 19, c = Math.floor(a / 100), d = a % 100, e = (19 * b + c - Math.floor(c / 4) - Math.floor((c - Math.floor((c + 8) / 25) + 1) / 3) + 15) % 30, f = (32 + 2 * (c % 4) + 2 * Math.floor(d / 4) - e - d % 4) % 7, g = e + f - 7 * Math.floor((b + 11 * e + 22 * f) / 451) + 114; return `${a}-${pad(Math.floor(g / 31))}-${pad(g % 31 + 1)}`; }
+const FERIADO = ['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '11-20', '12-25'];
+const feriado = d => FERIADO.includes(d.slice(5)) || d === mais(-2, pascoa(+d.slice(0, 4)));
+export function util(m, n) { let d = m + '-01', k = 0; const w = x => new Date(x + 'T12:00').getDay(); for (;;) { if (w(d) && !feriado(d) && ++k === n) break; d = mais(1, d); } if (w(d) === 6) do d = mais(-1, d); while (!w(d) || feriado(d)); return d; }
+export const diaDe = (r, m) => r.du ? util(m, r.du) : dm(m, r.dia);
+
 // ---------- recorrências ----------
 const seg = d => mais(-((new Date(d + 'T12:00').getDay() + 6) % 7), d);
 export const chave = (r, d) => r.id + '_' + (r.fr === 'ano' ? d.slice(0, 4) : r.fr === 'sem' ? seg(d) : mesDe(d));
@@ -52,7 +60,7 @@ function ocorre(S, r, ate) {
   const o = [], fim = r.ate && r.ate < ate ? r.ate : ate, p = d => { if (d < r.de || d > fim) return; const c = chave(r, d); if (!vivo(S, 'mov', 'r_' + c) && !r.pu?.[c]) o.push({ d, c }); };
   if (r.fr === 'sem') for (let d = r.de; d <= fim; d = mais(7, d)) p(d);
   else if (r.fr === 'ano') for (let a = +r.de.slice(0, 4); a <= +fim.slice(0, 4); a++) p(dm(a + r.de.slice(4, 7), r.dia));
-  else for (let m = mesDe(r.de); m <= mesDe(fim); m = addM(m, 1)) p(dm(m, r.dia));
+  else for (let m = mesDe(r.de); m <= mesDe(fim); m = addM(m, 1)) p(diaDe(r, m));
   return o;
 }
 
