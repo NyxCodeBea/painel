@@ -1,14 +1,15 @@
 // O ano em revistas: cada mês tem capa, metas, fotos e lembranças próprias. Tudo é separado pela data,
 // então a virada do mês acontece sozinha e o mês que passou continua guardado.
-import { E, por, tirar, lista, um } from './estado.js?v=36';
-import { key } from './datas.js?v=36';
-import { R } from './dinheiro.js?v=36';
-import { gastou } from './grana.js?v=36';
-import * as N from './nuvem.js?v=36';
-import * as DS from './desejos.js?v=36';
-import { desenho } from './folhinha.js?v=36';
-import { arte } from './icones.js?v=36';
-import * as V from './livros.js?v=36';
+import { E, por, tirar, lista, um } from './estado.js?v=37';
+import { key } from './datas.js?v=37';
+import { R } from './dinheiro.js?v=37';
+import { gastou } from './grana.js?v=37';
+import * as N from './nuvem.js?v=37';
+import * as DS from './desejos.js?v=37';
+import { desenho } from './folhinha.js?v=37';
+import { arte } from './icones.js?v=37';
+import * as V from './livros.js?v=37';
+import * as LM from './leitura.js?v=37';
 let U, aberto = '', vendo = ''; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), PAG = 100, FOTOS = 5;
 export const agora = () => key().slice(0, 7);
@@ -16,7 +17,7 @@ export const qual = () => aberto || agora();
 export const nome = (m, g = 1) => { const t = new Date(m + '-15T12:00').toLocaleDateString('pt-BR', { month: 'long' }); return g ? t.replace(/^./, c => c.toUpperCase()) : t; };
 export const capa = m => N.foto('capa-' + m) || (m === '2027-01' ? N.foto('capa') : '');
 const noMes = (x, m) => (x.d || key(new Date(x.ts || 0))).slice(0, 7) === m;
-const paginas = m => lista('pag').filter(p => noMes(p, m)), soma = m => paginas(m).reduce((s, p) => s + p.n, 0);
+const paginas = m => lista('pag').filter(p => noMes(p, m)), soma = m => paginas(m).filter(LM.contaNoMes).reduce((s, p) => s + p.n, 0);
 const livros = m => V.lidos().filter(l => noMes(l, m));
 export const metas = m => lista('mm').filter(x => x.rep ? m >= x.m && (!x.ate || m <= x.ate) : x.m === m);
 
@@ -47,21 +48,22 @@ export function desenha() {
   $('revs').innerHTML = [h, ...T.filter(m => m !== h)].map(m => { const c = capa(m), f = m > h, i = +m.slice(5) - 1; return `<button class="rv ${m === h ? 'gd' : ''} ${f ? 'fu' : ''} ${c && !f ? '' : 'k' + i % 6}" data-m="abre" data-k="${m}" ${f ? 'disabled' : ''} aria-label="${nome(m)}${f ? ', em breve' : ''}">${c && !f ? `<img src="${c}" alt="">` : `<b>${marca}</b>${arte(FIG[i])}<span>${nome(m)}</span>`}</button>`; }).join('');
   quadro(h);
   if (!aberto) return;
-  const m = aberto, c = capa(m), F = N.fotosDe(m), n = nome(m, 0), L = livros(m), g = gastou(m + '-01', m + '-31');
+  const m = aberto, c = capa(m), F = N.fotosDe(m), n = nome(m, 0), Pg = l => paginas(m).filter(p => p.l === l.id).reduce((s, p) => s + p.n, 0), L = [...livros(m), ...lista('liv').filter(l => Pg(l) && !livros(m).some(x => x.id === l.id))], g = gastou(m + '-01', m + '-31');
   $('mcapa').innerHTML = c ? `<img src="${c}" alt="Capa de ${n}">` : `<div class="sc"><h2>${nome(m)}</h2><button class="bt" data-foto="capa">Colocar a capa</button></div>`;
   document.querySelector('#mes .tc').hidden = !c;   $('mmetas').innerHTML = htmlMetas(m); $('tmetas').textContent = `Metas de ${n}`;
   const vagas = Math.max(0, FOTOS - F.length);
   $('mfotos').innerHTML = F.map(f => `<button class="fo" data-m="ver" data-i="${esc(f)}" aria-label="Abrir foto">${N.foto(f) ? `<img src="${N.foto(f)}" alt="">` : ''}</button>`).join('') + '<i class="fo"></i>'.repeat(vagas) + `<button class="fo mf" data-m="pega" aria-label="Colocar fotos">${MAIS}</button>`;
   $('mem').innerHTML = lista('mem').filter(x => noMes(x, m)).map(x => `<button class="ln" data-mem="${esc(x.id)}"><span>${esc(x.t)}</span></button>`).join('') || '<p class="vz">Uma frase já serve para lembrar depois.</p>';
-  $('mais_').innerHTML = (L.length ? `<section class="se"><h3>Livros do mês</h3>${L.map(l => `<button class="ln" data-b="abre" data-i="${esc(l.id)}"><span>${esc(l.t)}${l.n ? `<em>Nota ${l.n}</em>` : ''}</span></button>`).join('')}</section>` : '') + (g ? `<section class="se"><h3>Dinheiro</h3><div class="ln"><span>Você gastou</span><b>${R(g)}</b></div></section>` : '');
+  $('mais_').innerHTML = (L.length ? `<section class="se"><h3>Livros do mês</h3>${L.map(l => `<button class="ln" data-b="abre" data-i="${esc(l.id)}"><span>${esc(l.t)}${l.n || Pg(l) ? `<em>${[l.n ? 'Nota ' + l.n : '', Pg(l) ? LM.pgs(Pg(l)) : ''].filter(Boolean).join(', ')}</em>` : ''}</span></button>`).join('')}</section>` : '') + (g ? `<section class="se"><h3>Dinheiro</h3><div class="ln"><span>Você gastou</span><b>${R(g)}</b></div></section>` : '');
 }
 export function fecha() { aberto = ''; }
 function abreMes(m) { aberto = m; U.ir('mes'); N.carregarMes(m).then(() => { if (aberto === m) desenha(); }); }
 
-const pgs = n => n === 1 ? '1 página' : n + ' páginas';
+const pgs = LM.pgs;
 export function anotaPaginas(n) {
-  const id = por('pag', '', { n, d: key() }), m = agora(), r = leitura(m), f = PAG - soma(m); U.draw();
-  U.abre(`Mais ${pgs(n)}`, `<p>${r.ok ? `A meta de leitura de ${nome(m, 0)} está feita.` : `${f === 1 ? 'Falta 1' : 'Faltam ' + f} para a meta de ${nome(m, 0)}.`}</p><div class="li"><button class="bt" data-sai>Certo</button><button class="lk" data-tira="pag" data-i="${id}">Desfazer</button></div>`);
+  const av = LM.passou(n); if (av) return LM.abre(av, n);
+  const id = LM.soma(n), m = agora(), r = leitura(m), f = PAG - soma(m), l = LM.atual(), fim = l && !LM.falta(l), fora = l && !LM.contaNoMes({ l: l.id }); U.draw();
+  U.abre(`Mais ${pgs(n)}`, `${l ? `<p class="gdf">${U.esc(l.t)}</p><p>${fim ? 'Você chegou ao fim do livro.' : l.pt ? `${LM.lidas(l)} de ${l.pt} páginas.` : `${LM.lidas(l)} páginas lidas.`}</p>` : ''}<p>${fora ? `${V.tipo(l) === 'rom' ? 'Romance' : 'Livro da sua área'} não entra nas 100 páginas do mês.` : r.ok ? `A meta de leitura de ${nome(m, 0)} está feita.` : `${f === 1 ? 'Falta 1' : 'Faltam ' + f} para a meta de ${nome(m, 0)}.`}</p><div class="li">${fim ? '<button class="bt" data-l="fim">Terminei o livro</button><button class="lk" data-sai>Agora não</button>' : '<button class="bt" data-sai>Certo</button>'}<button class="lk" data-tira="pag" data-i="${id}">Desfazer</button></div>`);
 }
 export const lePaginas = t => { const x = t.match(/^\s*(?:hoje\s+)?(?:eu\s+)?li\s+(?:mais\s+)?(?:umas\s+)?(\d{1,4})\s*(?:p[áa]g|pgs?(?:\s|$))/i); return x && +x[1] > 0 ? +x[1] : 0; };
 export function novaMeta(a) {
@@ -71,7 +73,7 @@ export function novaMeta(a) {
 export function toque(D, b) {
   const a = D.m, fim = () => { $('dlg').close(); U.draw(); };
   if (a === 'abre') abreMes(D.k);
-  else if (a === 'ler') { const u = paginas(agora()).pop(); U.abre('Quantas páginas você leu?', `<label class="cp">Páginas<input id="np" inputmode="numeric" maxlength="4" autocomplete="off"></label><p class="er" id="ne" role="alert"></p><div class="li"><button class="bt" data-m="somar">Somar</button><button class="lk" data-b="novo">Terminei um livro</button>${u ? `<button class="lk" data-tira="pag" data-i="${U.esc(u.id)}">Tirar a última (${pgs(u.n)})</button>` : ''}</div>`); $('np').focus(); }
+  else if (a === 'ler') LM.abre();
   else if (a === 'somar') { const n = +$('np').value.replace(/\D/g, ''); if (!n) { $('ne').textContent = 'Coloque quantas páginas.'; return; } anotaPaginas(n); }
   else if (a === 'rep') b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
   else if (a === 'guardameta') { const t = $('mt').value.trim(); if (!t) return; por('mm', '', { t, a: D.a, m: agora(), rep: +$('mrep').querySelector('[aria-pressed=true]').dataset.i }); fim(); }

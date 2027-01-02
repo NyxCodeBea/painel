@@ -1,21 +1,23 @@
-import { E, por, tirar, lista, um } from './estado.js?v=36';
-import * as N from './nuvem.js?v=36';
-import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=36';
-import * as G from './grana.js?v=36';
-import * as V from './livros.js?v=36';
-import * as M_ from './meses.js?v=36';
-import * as X from './financas.js?v=36';
-import * as DS from './desejos.js?v=36';
-import * as RO from './roleta.js?v=36';
-import * as YT from './videos.js?v=36';
-import * as CB from './cabeca.js?v=36';
-import { arte } from './icones.js?v=36';
-import * as FO from './folhinha.js?v=36';
-import * as MS from './mensal.js?v=36';
-import * as CA from './calendario.js?v=36';
-import * as SM from './semana.js?v=36';
-import * as BN from './banco.js?v=36';
-import * as F_ from './fin.js?v=36';
+import { E, por, tirar, lista, um } from './estado.js?v=37';
+import * as N from './nuvem.js?v=37';
+import { LD, SD, key, mais, sem, wd, ler } from './datas.js?v=37';
+import * as G from './grana.js?v=37';
+import * as V from './livros.js?v=37';
+import * as M_ from './meses.js?v=37';
+import * as X from './financas.js?v=37';
+import * as DS from './desejos.js?v=37';
+import * as RO from './roleta.js?v=37';
+import * as YT from './videos.js?v=37';
+import * as CB from './cabeca.js?v=37';
+import * as LM from './leitura.js?v=37';
+import * as GD from './guardados.js?v=37';
+import { arte } from './icones.js?v=37';
+import * as FO from './folhinha.js?v=37';
+import * as MS from './mensal.js?v=37';
+import * as CA from './calendario.js?v=37';
+import * as SM from './semana.js?v=37';
+import * as BN from './banco.js?v=37';
+import * as F_ from './fin.js?v=37';
 const $ = i => document.getElementById(i), esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), C = s => s.replace(/^./, c => c.toUpperCase());
 const AR = { pro: 'Profissional', pes: 'Pessoal', esp: 'Espiritual', fin: 'Financeira' };
 const CIR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12.300 2.700 2.700L16 9.700"/></svg>';
@@ -56,7 +58,7 @@ function desenhaTudo() {
   const fl = '<svg viewBox="0 0 24 24"><use href="#flr"/></svg>', nf = M.filter(m => m.ok).length;
   $('qd').innerHTML = `<section class="av a_${area} ${x?.ok ? 'ok' : ''}"><p class="avh">${x?.ok ? 'feito nesta semana' : 'nesta semana'}</p>${arte(x ? FO.desenho({ t: x.t, a: area }) : 'alvo')}${x ? `<button class="r tx" data-alvo="${area}">${esc(x.t)}</button><button class="ck tkf" data-sok="${area}" aria-pressed="${!!x.ok}" aria-label="Marcar ${esc(x.t)}">${fl}</button>` : `<button class="r um1" data-alvo="${area}">Escolher um alvo</button>`}</section><section class="se"><header><h3>Em ${M_.nome(M_.agora(), 0)}</h3><button class="mz" data-nmes="${area}" aria-label="Nova meta do mês">${MAIS}</button></header>${M_.htmlMetas(M_.agora(), area) || '<p class="vz">Um passo pequeno, só para este mês.</p>'}</section><section class="se"><header><h3>Até dezembro</h3><button class="mz" data-ano="${area}" aria-label="Nova meta">${MAIS}</button></header>${M.length ? `<p class="avh">${nf === M.length ? 'tudo realizado' : nf ? `${nf} de ${M.length} ${nf === 1 ? 'realizado' : 'realizados'}` : M.length === 1 ? 'um sonho a caminho' : `${M.length} sonhos a caminho`}</p><div class="pos_">${M.map(m => `<div class="po ${m.ok ? 'ok' : ''}"><button data-meta="${esc(m.id)}"><i>${arte(FO.desenho({ t: m.t, a: area }))}</i><span class="tx">${esc(m.t)}</span></button><button class="ck tkf" data-mok="${esc(m.id)}" aria-pressed="${!!m.ok}" aria-label="Marcar ${esc(m.t)}">${fl}</button></div>`).join('')}</div>` : '<p class="vz">Essa parte é só sua. Conte quando quiser.</p>'}</section>`;
   if (tela === 'metas' && area === 'pes') M_.trazFotos();
-  if (tela === 'grana') G.desenha(); if (tela === 'fin') X.desenha(); V.desenha(); M_.desenha(); RO.desenha(tela === 'rest');
+  if (tela === 'grana') G.desenha(); if (tela === 'fin') X.desenha(); V.desenha(); M_.desenha(); RO.desenha(tela === 'rest'); LM.desenha(); GD.desenha();
   CB.desenha(AR, esc); YT.desenha(tela === 'yt');
   const foto = N.foto('foto'); document.querySelectorAll('.eu').forEach(i => { i.hidden = !foto; if (foto && i.src !== foto) i.src = foto; });
   $('nuvem').textContent = N.situacao(); FO.aviso(); mapa();
@@ -94,10 +96,10 @@ function mapa() {
 }
 function ir(v) { if (v !== 'mes') M_.fecha(); if (v !== 'fin') X.zera(); tela = v; $('app').dataset.t = v; document.querySelectorAll('.v').forEach(e => e.classList.toggle('on', e.id === v)); $('app').classList.toggle('on', v !== 'entrar'); document.querySelectorAll('#doca button').forEach(b => b.dataset.ir === ({ livros: 'mural', rest: 'mural', yt: 'cabeca', mes: 'mural', fin: 'grana' }[v] || v) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); scrollTo(0, 0); if (v !== 'entrar') draw(); }
 // Sem conta, a tela fica vazia: nada dela sobra escondido na página.
-function tranca() { YT.fechaLer(); YT.lista_(); ['revs', 'mcapa', 'mmetas', 'mfotos', 'mais_', 'tmetas', 'ano_', 'agenda', 'folhinha', 'vaso', 'vasot', 'vasof', 'alvos', 'apps', 'pas', 'qd', 'cols', 'cb-t', 'cb-c', 'cb-d', 'yt-p', 'yt-c', 'mem', 'rs-mu', 'rs-q', 'rs-to', 'rs-li', 'nl', 'nl2', 'lvs', 'livre', 'acoes', 'passo', 'vence', 'gastos', 'onde', 'organiza', 'fi', 'mapa', 'dc', 'nome', 'data', 'nuvem'].forEach(i => { $(i).textContent = ''; }); [...document.querySelectorAll('.eu')].forEach(i => { i.removeAttribute('src'); i.hidden = true; }); if ($('dlg').open) $('dlg').close(); ir('entrar'); }
+function tranca() { YT.fechaLer(); YT.lista_(); ['revs', 'mcapa', 'mmetas', 'mfotos', 'mais_', 'tmetas', 'ano_', 'agenda', 'folhinha', 'vaso', 'vasot', 'vasof', 'alvos', 'apps', 'pas', 'qd', 'cols', 'cb-t', 'cb-c', 'cb-d', 'yt-p', 'yt-c', 'mem', 'rs-mu', 'rs-q', 'rs-to', 'rs-li', 'nl', 'nl2', 'lvs', 'lm-m', 'lm-e', 'lm-j', 'gdl', 'livre', 'acoes', 'passo', 'vence', 'gastos', 'onde', 'organiza', 'fi', 'mapa', 'dc', 'nome', 'data', 'nuvem'].forEach(i => { $(i).textContent = ''; }); [...document.querySelectorAll('.eu')].forEach(i => { i.removeAttribute('src'); i.hidden = true; }); if ($('dlg').open) $('dlg').close(); ir('entrar'); }
 
 const abre = (t, h) => { $('dt').textContent = t; $('dc').innerHTML = h; if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0; $('dt').focus({ preventScroll: true }); };
-const UI = { esc, abre, CIR, MAIS, SETA: '<svg class="seta" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>', ir: v => { if ($('dlg').open) $('dlg').close(); ir(v); }, draw: () => draw() }; G.ligar(UI, BN.lembrete); BN.ligar(UI); V.ligar(UI); M_.ligar(UI); DS.ligar(UI, M_); SM.ligar(UI, alvo, AR); CA.ligar(UI); MS.ligar(UI); FO.ligar(UI, AR); RO.ligar(UI); YT.ligar(UI); X.ligar(UI);
+const UI = { esc, abre, CIR, MAIS, SETA: '<svg class="seta" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>', ir: v => { if ($('dlg').open) $('dlg').close(); ir(v); }, draw: () => draw() }; G.ligar(UI, BN.lembrete); BN.ligar(UI); V.ligar(UI); M_.ligar(UI); DS.ligar(UI, M_); SM.ligar(UI, alvo, AR); CA.ligar(UI); MS.ligar(UI); FO.ligar(UI, AR); RO.ligar(UI); YT.ligar(UI); LM.ligar(UI, M_); GD.ligar(UI); X.ligar(UI);
 const li = h => `<div class="li">${h}</div>`, SAI = '<button class="lk" data-sai>Fechar</button>';
 const pede = (t, v, k, p = '') => { abre(t, `<textarea id="fala" aria-label="${esc(t)}" placeholder="${esc(p)}">${esc(v)}</textarea><div class="li"><button class="bt" data-sv="${k}">Guardar</button>${SAI}</div>`); $('fala').focus(); };
 // Corrigir o texto de qualquer coisa que ela escreveu. Nas metas, dá para trocar a área também.
@@ -115,6 +117,7 @@ function corrige() {
 }
 const dizDia = e => e.rep ? (e.rep.length === 7 ? 'Todo dia' : 'Toda semana: ' + e.rep.map(i => LD[i]).join(', ')) : C(quando(e.d));
 function guarda(t) {
+  if (GD.acha(t)) return GD.solto(t);
   if (G.ehGasto(t)) return G.anota(t);
   const pg = M_.lePaginas(t); if (pg) return M_.anotaPaginas(pg);
   const r = ler(t);
@@ -156,6 +159,8 @@ document.addEventListener('click', async ev => {
   else if (D.j) MS.toque(D, b);
   else if (D.r) RO.toque(D, b);
   else if (D.y) YT.toque(D);
+  else if (D.l) LM.toque(D, b);
+  else if (D.h) GD.toque(D, b);
   else if (D.f === 'novo') pede(FO.nomeDia(D.k), '', 'g' + D.k, 'Dentista às 15h');
   else if (D.f) FO.toque(D);
   else if (D.c) CA.toque(D, b);

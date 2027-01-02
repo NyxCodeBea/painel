@@ -1,7 +1,7 @@
 // O que tem todo mês, mas em um dia que muda: unha, sobrancelha, terapia. Passou um, o painel pergunta o próximo.
-import { E, por, tirar, lista } from './estado.js?v=36';
-import * as G from './grana.js?v=36';
-import { key, mais, LD, wd } from './datas.js?v=36';
+import { E, por, tirar, lista } from './estado.js?v=37';
+import * as G from './grana.js?v=37';
+import { key, mais, LD, wd } from './datas.js?v=37';
 let U, ed = ''; export const ligar = u => { U = u; };
 const $ = i => document.getElementById(i), br = d => +d.slice(8) + '/' + +d.slice(5, 7), C = s => s.replace(/^./, c => c.toUpperCase());
 const feito = e => !!e.ok?.[e.d] || e.d < key();
